@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioNutrición Aviar · Sistemas Lineales Complejos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#07090b;--bg2:#0d1115;--bg3:#131920;
+  --card:#161e26;--card2:#1c2733;--card3:#1f2e3a;
+  --border:#243340;--border2:#2e4255;--border3:#3a546a;
+  --accent:#4ecdc4;--accent2:#38b2aa;--accent3:#2a9690;
+  --gold:#f0c060;--gold2:#e0a830;--gold3:#c88c18;
+  --danger:#ff6b6b;--danger2:#e85555;
+  --warn:#ffa94d;--warn2:#e8922a;
+  --text:#e2eff0;--text2:#8fb5c4;--text3:#5a7a8a;--text4:#3a5a6a;
+  --green:#51cf66;--green2:#40b355;
+  --purple:#cc5de8;--purple2:#ae44cf;
+  --blue:#4dabf7;--blue2:#3490d8;
+  --radius:14px;--radius2:8px;
+  --glow-accent:0 0 20px rgba(78,205,196,0.2);
+  --glow-gold:0 0 20px rgba(240,192,96,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;
+  line-height:1.6;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 900px 700px at 15% 10%,rgba(78,205,196,0.04) 0%,transparent 65%),
+    radial-gradient(ellipse 700px 900px at 85% 90%,rgba(240,192,96,0.035) 0%,transparent 65%),
+    radial-gradient(ellipse 500px 500px at 50% 45%,rgba(77,171,247,0.025) 0%,transparent 65%),
+    radial-gradient(ellipse 300px 300px at 70% 20%,rgba(204,93,232,0.02) 0%,transparent 60%);
+  pointer-events:none;z-index:0;animation:bgshift 12s ease-in-out infinite alternate;
+}
+@keyframes bgshift{from{opacity:.6}to{opacity:1}}
+
+/* ── HEADER ── */
+.header{
+  position:relative;z-index:10;
+  padding:36px 64px 28px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(22,30,38,.97) 0%,rgba(22,30,38,.4) 100%);
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(8px);
+}
+.header-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(78,205,196,.08);border:1px solid rgba(78,205,196,.25);
+  padding:5px 14px;border-radius:20px;margin-bottom:14px;
+  font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);
+  letter-spacing:2.5px;text-transform:uppercase;
+}
+.header-badge::before{content:'●';font-size:7px;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.header h1{
+  font-family:'Playfair Display',serif;font-size:clamp(26px,3.5vw,46px);
+  font-weight:900;line-height:1.08;
+  background:linear-gradient(135deg,var(--text) 0%,var(--accent) 45%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.header-sub{color:var(--text3);font-size:13px;margin-top:8px;font-style:italic;letter-spacing:.4px;}
+.header-visual{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.bird-emoji{font-size:72px;animation:floatbird 5s ease-in-out infinite;}
+@keyframes floatbird{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-18px) rotate(6deg)}}
+.header-species{font-family:'Space Mono',monospace;font-size:9px;color:var(--text4);text-align:center;letter-spacing:1px;text-transform:uppercase;}
+
+/* ── MAIN ── */
+.main{position:relative;z-index:5;padding:28px 48px 72px;max-width:1700px;margin:0 auto;}
+
+/* ── SECTION TITLE ── */
+.sec-title{
+  font-family:'Playfair Display',serif;font-size:20px;font-weight:700;
+  color:var(--text);display:flex;align-items:center;gap:12px;
+  margin-bottom:18px;margin-top:36px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);
+}
+.sec-title .badge-num{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--bg);
+}
+.sec-subtitle{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text3);margin-left:auto;font-weight:400;font-style:italic;}
+
+/* ── INTRO BANNER ── */
+.intro-banner{
+  background:linear-gradient(135deg,rgba(78,205,196,.07) 0%,rgba(240,192,96,.05) 100%);
+  border:1px solid var(--border2);border-radius:var(--radius);
+  padding:28px 36px;margin-bottom:28px;
+  display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:0;
+  animation:fadeSlide .6s ease;
+}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.is{
+  text-align:center;padding:0 20px;
+  border-right:1px solid var(--border);
+}
+.is:last-child{border-right:none;text-align:left;padding-left:28px;}
+.is .v{
+  font-family:'Playfair Display',serif;font-size:38px;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.is .l{font-size:10px;color:var(--text3);margin-top:4px;letter-spacing:1.5px;text-transform:uppercase;}
+.is .desc{font-size:13px;color:var(--text2);line-height:1.8;}
+.is .desc strong{color:var(--accent);}
+.is .desc em{color:var(--gold);font-style:normal;font-weight:600;}
+
+/* ── BIO PANEL ── */
+.bio-panel{
+  background:linear-gradient(135deg,rgba(81,207,102,.06),rgba(78,205,196,.04));
+  border:1px solid rgba(81,207,102,.18);border-radius:var(--radius);
+  padding:20px 26px;margin-bottom:24px;
+}
+.bio-panel h3{
+  font-family:'Playfair Display',serif;font-size:15px;color:var(--green);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.bio-text{font-size:13px;color:var(--text2);line-height:1.85;}
+.bio-text strong{color:var(--green);}
+
+/* ── SCENARIO TABS ── */
+.scenario-tabs{display:flex;gap:14px;margin-bottom:26px;}
+.stab{
+  flex:1;padding:16px 20px;border-radius:var(--radius);
+  border:2px solid var(--border);background:var(--card);
+  cursor:pointer;transition:all .3s;text-align:center;
+}
+.stab:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--glow-accent);}
+.stab.active{border-color:var(--accent);background:rgba(78,205,196,.07);box-shadow:var(--glow-accent);}
+.stab.stress.active{border-color:var(--warn);background:rgba(255,169,77,.07);box-shadow:var(--glow-gold);}
+.stab.badcond.active{border-color:var(--danger);background:rgba(255,107,107,.07);}
+.stab-icon{font-size:26px;display:block;margin-bottom:6px;}
+.stab-name{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;}
+.stab-desc{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;}
+
+/* ── MAIN GRID ── */
+.panels{display:grid;grid-template-columns:370px 1fr;gap:22px;margin-bottom:28px;}
+.right-col{display:flex;flex-direction:column;gap:18px;}
+
+/* ── INPUT PANEL ── */
+.input-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;
+  display:flex;flex-direction:column;gap:14px;
+  position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;
+}
+.ip-title{
+  font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--accent);text-transform:uppercase;letter-spacing:2px;
+  padding-bottom:11px;border-bottom:1px solid var(--border);
+}
+.mlabel{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-family:'Space Mono',monospace;}
+.var-row{display:grid;grid-template-columns:repeat(3,1fr) 1fr;gap:5px;margin-bottom:3px;}
+.vl{text-align:center;font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);font-style:italic;}
+.vl.b{color:var(--gold);}
+.mg4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.mi{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);font-family:'Space Mono',monospace;font-size:12px;
+  padding:7px 5px;border-radius:6px;text-align:center;
+  transition:all .2s;width:100%;
+}
+.mi:focus{outline:none;border-color:var(--accent);background:var(--card2);box-shadow:0 0 0 2px rgba(78,205,196,.15);}
+.mi.bc{border-left:3px solid var(--gold);}
+.mi.bc:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,192,96,.15);}
+
+/* Equation display */
+.eq-display{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;
+}
+.eq-line{
+  font-family:'Space Mono',monospace;font-size:11px;
+  color:var(--text2);line-height:2;
+  border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:4px;
+}
+.eq-line:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.eq-coef{color:var(--accent);font-weight:700;}
+.eq-b{color:var(--gold);font-weight:700;}
+
+.cond-box{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:11px 14px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.cond-v{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;}
+.cond-v.good{color:var(--green);}
+.cond-v.med{color:var(--warn);}
+.cond-v.bad{color:var(--danger);}
+
+.omega-row{display:flex;align-items:center;gap:10px;}
+.omega-row label{font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;flex:1;}
+.omega-row input[type=range]{flex:2;accent-color:var(--purple);}
+.omega-v{font-family:'Space Mono',monospace;font-size:13px;color:var(--purple);min-width:38px;text-align:right;}
+
+.sel{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);font-family:'Space Mono',monospace;font-size:11px;
+  padding:6px 10px;border-radius:6px;cursor:pointer;
+}
+
+.btn-solve{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  color:var(--bg);font-family:'Space Mono',monospace;font-size:12px;
+  font-weight:700;text-transform:uppercase;letter-spacing:2px;
+  border:none;border-radius:8px;cursor:pointer;transition:all .3s;
+}
+.btn-solve:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(78,205,196,.35);}
+.btn-preset{
+  width:100%;padding:8px 12px;background:transparent;
+  border:1px solid var(--border2);color:var(--text3);
+  font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;
+  border-radius:6px;cursor:pointer;transition:all .2s;text-transform:uppercase;
+}
+.btn-preset:hover{border-color:var(--gold);color:var(--gold);background:rgba(240,192,96,.04);}
+
+/* ── ALERTS ── */
+.alert{
+  padding:11px 15px;border-radius:8px;font-size:12px;
+  display:flex;align-items:flex-start;gap:9px;margin-top:8px;line-height:1.6;
+}
+.alert.info{background:rgba(77,171,247,.08);border:1px solid rgba(77,171,247,.25);color:var(--blue);}
+.alert.warn{background:rgba(255,169,77,.08);border:1px solid rgba(255,169,77,.25);color:var(--warn);}
+.alert.danger{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.25);color:var(--danger);}
+.alert.success{background:rgba(81,207,102,.08);border:1px solid rgba(81,207,102,.25);color:var(--green);}
+.alert.purple{background:rgba(204,93,232,.08);border:1px solid rgba(204,93,232,.25);color:var(--purple);}
+
+/* ── VARIABLE DEFINITIONS ── */
+.var-defs{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;
+  margin-bottom:18px;
+}
+.vd-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:16px;
+  border-top:3px solid var(--accent);
+  transition:border-color .3s;
+}
+.vd-card.stress{border-top-color:var(--warn);}
+.vd-card.badcond{border-top-color:var(--danger);}
+.vd-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.vd-icon{font-size:22px;}
+.vd-name{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;}
+.vd-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.vd-desc{font-size:12px;color:var(--text2);line-height:1.7;}
+.vd-val{
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--border);
+  font-family:'Space Mono',monospace;font-size:11px;color:var(--text3);
+}
+.vd-val span{color:var(--gold);font-weight:700;}
+
+.b-defs{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:18px 22px;
+  border-left:3px solid var(--gold);margin-top:4px;
+}
+.b-defs h4{
+  font-family:'Space Mono',monospace;font-size:11px;color:var(--gold);
+  text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;
+}
+.b-row{display:flex;gap:12px;flex-wrap:wrap;}
+.b-item{
+  background:var(--bg3);border-radius:6px;padding:10px 14px;
+  border-left:2px solid var(--gold2);flex:1;min-width:160px;
+}
+.b-item .bi-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--gold);margin-bottom:4px;}
+.b-item .bi-val{font-size:13px;font-weight:600;color:var(--text);}
+.b-item .bi-unit{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* ── RESULTS GRID ── */
+.results-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.rc{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:16px 14px;
+  position:relative;overflow:hidden;transition:transform .2s;
+}
+.rc:hover{transform:translateY(-2px);}
+.rc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);}
+.rc.c-warn::before{background:var(--warn);}
+.rc.c-danger::before{background:var(--danger);}
+.rc.c-blue::before{background:var(--blue);}
+.rc.c-purple::before{background:var(--purple);}
+.rc.c-green::before{background:var(--green);}
+.rc-name{font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px;}
+.rc-num{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;line-height:1;margin-bottom:3px;}
+.rc-num.good{color:var(--green);}
+.rc-num.med{color:var(--warn);}
+.rc-num.bad{color:var(--danger);}
+.rc-num.direct{color:var(--blue);}
+.rc-conv{font-size:10px;margin-bottom:8px;}
+.rc-conv.yes{color:var(--green);}
+.rc-conv.no{color:var(--danger);}
+.rc-sol{
+  padding-top:8px;border-top:1px solid var(--border);
+  font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);
+  word-break:break-all;
+}
+
+/* ── EXACT SOLUTION PANEL ── */
+.exact-sol{
+  background:linear-gradient(135deg,rgba(78,205,196,.06),rgba(77,171,247,.04));
+  border:1px solid rgba(78,205,196,.25);border-radius:var(--radius);padding:20px 24px;
+}
+.exact-sol h3{
+  font-family:'Playfair Display',serif;font-size:16px;color:var(--accent);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.sol-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
+.sol-var{
+  background:var(--card2);border-radius:8px;padding:14px 16px;
+  border-left:3px solid var(--accent);
+}
+.sol-var.sv-warn{border-left-color:var(--warn);}
+.sol-var.sv-danger{border-left-color:var(--danger);}
+.sv-name{font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.sv-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);}
+.sv-unit{font-size:11px;color:var(--text3);margin-top:3px;}
+.sv-interp{font-size:12px;color:var(--text2);margin-top:6px;font-style:italic;}
+
+/* ── BIO INTERPRETATION ── */
+.bio-interp{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px 24px;
+}
+.bio-interp h3{
+  font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.interp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.interp-card{
+  background:var(--bg3);border-radius:8px;padding:14px 16px;
+  border-top:2px solid var(--gold2);
+}
+.interp-card h4{font-size:12px;font-weight:600;color:var(--gold);margin-bottom:6px;}
+.interp-card p{font-size:12px;color:var(--text2);line-height:1.7;}
+
+/* ── 3D SCENES ── */
+.scene-container{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;position:relative;
+}
+.scene-header{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.scene-header h3{font-family:'Space Mono',monospace;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;}
+.scene-hint{font-size:10px;color:var(--text4);font-style:italic;}
+.scene3d{width:100%;height:420px;cursor:grab;display:block;}
+.scene3d:active{cursor:grabbing;}
+.scene-legend{
+  padding:12px 20px;border-top:1px solid var(--border);
+  display:flex;gap:20px;flex-wrap:wrap;
+}
+.sl-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);}
+.sl-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+.scenes-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+
+/* ── STEP BY STEP ── */
+.step-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.step-section h3{font-family:'Space Mono',monospace;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;}
+.step-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.steptab{
+  padding:6px 14px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;color:var(--text3);cursor:pointer;
+  font-family:'Space Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;transition:all .2s;
+}
+.steptab:hover{border-color:var(--border2);color:var(--text2);}
+.steptab.active{border-color:var(--accent);color:var(--accent);background:rgba(78,205,196,.08);}
+
+.step-table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border);}
+.step-table{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:11px;}
+.step-table th{
+  background:var(--bg3);padding:10px 14px;text-align:center;
+  color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-size:10px;
+  border-bottom:2px solid var(--border2);position:sticky;top:0;
+}
+.step-table th:first-child{text-align:left;}
+.step-table td{padding:9px 14px;text-align:center;border-bottom:1px solid var(--border);color:var(--text2);}
+.step-table td:first-child{text-align:left;color:var(--text3);}
+.step-table tr:last-child td{border-bottom:none;}
+.step-table tr.highlight td{background:rgba(78,205,196,.06);color:var(--text);}
+.step-table tr.converged td{background:rgba(81,207,102,.05);}
+.step-table .tag{
+  display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;
+}
+.tag.init{background:rgba(77,171,247,.15);color:var(--blue);border:1px solid rgba(77,171,247,.3);}
+.tag.conv{background:rgba(81,207,102,.15);color:var(--green);border:1px solid rgba(81,207,102,.3);}
+.tag.div{background:rgba(255,107,107,.15);color:var(--danger);border:1px solid rgba(255,107,107,.3);}
+
+.step-formula{
+  background:var(--bg3);border-radius:8px;padding:14px 18px;
+  margin-top:14px;border-left:3px solid var(--accent);
+}
+.step-formula h4{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.step-formula .formula-line{
+  font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);
+  padding:5px 0;border-bottom:1px solid var(--border);line-height:1.8;
+}
+.step-formula .formula-line:last-child{border-bottom:none;}
+.step-formula .fh{color:var(--accent2);font-weight:700;}
+.step-formula .fb{color:var(--gold);}
+.step-formula .fr{color:var(--green);}
+
+/* ── METHOD DETAIL ── */
+.method-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.mtab{
+  padding:7px 16px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;color:var(--text3);cursor:pointer;
+  font-family:'Space Mono',monospace;font-size:10px;text-transform:uppercase;
+  letter-spacing:1px;transition:all .2s;
+}
+.mtab:hover{border-color:var(--border2);color:var(--text2);}
+.mtab.active{border-color:var(--accent);color:var(--accent);background:rgba(78,205,196,.08);}
+.method-box{
+  background:var(--bg3);border-radius:10px;padding:20px 24px;
+  border:1px solid var(--border);animation:fadeSlide .3s ease;
+}
+.method-box h4{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;}
+.formula-block{
+  background:var(--card2);border-radius:6px;padding:12px 16px;
+  font-family:'Space Mono',monospace;font-size:12px;color:var(--accent2);
+  border-left:3px solid var(--accent);margin:10px 0;line-height:2;
+}
+.method-box p{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:8px;}
+.method-box .algo-steps{
+  counter-reset:step;list-style:none;
+  background:var(--card2);border-radius:8px;padding:14px 16px;margin-top:10px;
+}
+.method-box .algo-steps li{
+  counter-increment:step;font-size:12px;color:var(--text2);
+  padding:5px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:10px;
+}
+.method-box .algo-steps li:last-child{border-bottom:none;}
+.method-box .algo-steps li::before{
+  content:counter(step);min-width:22px;height:22px;border-radius:50%;
+  background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.3);
+  color:var(--accent);font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Space Mono',monospace;font-weight:700;
+}
+.method-box .convergence-box{
+  background:rgba(240,192,96,.06);border:1px solid rgba(240,192,96,.2);
+  border-radius:8px;padding:12px 16px;margin-top:10px;
+}
+.method-box .convergence-box .ctitle{font-family:'Space Mono',monospace;font-size:10px;color:var(--gold);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.method-box .convergence-box p{color:var(--text2);font-size:12px;margin:0;}
+
+/* ── CHART ── */
+.chart-area{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.chart-area h3{font-family:'Space Mono',monospace;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+#convChart{max-height:280px;}
+
+/* ── COMPARATIVE TABLE ── */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.comp-table{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:11px;}
+.comp-table thead tr{background:linear-gradient(135deg,var(--bg3),var(--card2));}
+.comp-table th{
+  padding:13px 16px;text-align:center;color:var(--text3);
+  text-transform:uppercase;letter-spacing:1px;font-size:10px;
+  border-bottom:2px solid var(--border2);
+}
+.comp-table th:first-child{text-align:left;}
+.comp-table td{padding:12px 16px;text-align:center;border-bottom:1px solid var(--border);color:var(--text2);}
+.comp-table td:first-child{text-align:left;color:var(--text);font-weight:700;}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table tr:hover td{background:rgba(255,255,255,.015);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;}
+.badge.yes{background:rgba(81,207,102,.12);color:var(--green);border:1px solid rgba(81,207,102,.3);}
+.badge.no{background:rgba(255,107,107,.12);color:var(--danger);border:1px solid rgba(255,107,107,.3);}
+.badge.direct{background:rgba(77,171,247,.12);color:var(--blue);border:1px solid rgba(77,171,247,.3);}
+.ig{color:var(--green);font-weight:700;}
+.im{color:var(--warn);font-weight:700;}
+.ib{color:var(--danger);font-weight:700;}
+.id{color:var(--blue);font-weight:700;}
+.in{color:var(--text4);}
+
+/* ── FOOTER ── */
+.footer{
+  margin-top:40px;padding:26px 36px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;
+}
+.fi h4{font-family:'Playfair Display',serif;font-size:14px;color:var(--gold);margin-bottom:8px;}
+.fi p{font-size:11px;color:var(--text3);line-height:1.75;}
+
+/* ── LOADING ── */
+.solving{display:flex;align-items:center;gap:10px;color:var(--accent);font-family:'Space Mono',monospace;font-size:12px;padding:10px;}
+.solving::before{content:'';width:14px;height:14px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1200px){
+  .panels{grid-template-columns:1fr;}
+  .results-grid{grid-template-columns:repeat(3,1fr);}
+  .scenes-grid{grid-template-columns:1fr;}
+  .header{padding:24px 32px;}
+  .main{padding:20px 28px 48px;}
+}
+@media(max-width:768px){
+  .results-grid,.var-defs,.sol-grid,.interp-grid{grid-template-columns:1fr 1fr;}
+  .scenario-tabs{flex-direction:column;}
+  .footer{grid-template-columns:1fr;}
+  .intro-banner{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .results-grid,.var-defs,.sol-grid,.interp-grid{grid-template-columns:1fr;}
+  .intro-banner{grid-template-columns:1fr;}
+}
+
+/* ── MISC ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+.fade{animation:fadeSlide .4s ease;}
+.divider{height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin:6px 0 14px;}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header class="header">
+  <div>
+    <div class="header-badge">Métodos Numéricos · UMSA 2026 · Desafío Académico</div>
+    <h1>BioNutrición Aviar<br>& Sistemas Lineales</h1>
+    <p class="header-sub">Optimización de macronutrientes en aves neotropicales · Análisis de convergencia e implementación comparativa de métodos numéricos</p>
+  </div>
+  <div class="header-visual">
+    <div class="bird-emoji">🦜</div>
+    <div class="header-species">Amazona autumnalis<br>Ramphastos sulfuratus</div>
+  </div>
+</header>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+<!-- ── INTRO BANNER ── -->
+<div class="intro-banner fade">
+  <div class="is">
+    <div class="v">5</div>
+    <div class="l">Métodos</div>
+  </div>
+  <div class="is">
+    <div class="v">3</div>
+    <div class="l">Escenarios</div>
+  </div>
+  <div class="is">
+    <div class="v">10⁻⁶</div>
+    <div class="l">Tolerancia</div>
+  </div>
+  <div class="is">
+    <div class="desc">
+      <strong>Contexto:</strong> Las aves neotropicales requieren balance preciso de macronutrientes para homeostasis. Modelamos su ingesta con un sistema lineal <em>Ax = b</em> donde cada ecuación representa una restricción fisiológica. El precondicionador se implementa según el Algoritmo Mz de <em>Suñagua (2020)</em>.
+    </div>
+  </div>
+</div>
+
+<!-- ── BIO PANEL (dinámico) ── -->
+<div class="bio-panel">
+  <h3>🔬 Sistema Biológico Modelado</h3>
+  <div class="bio-text" id="bioPanelText">
+    Selecciona un escenario para ver el contexto biológico específico.
+  </div>
+</div>
+
+<!-- ══ SECCIÓN 1: DEFINICIÓN DE VARIABLES ══ -->
+<div class="sec-title">
+  <div class="badge-num">1</div>
+  Definición de Variables del Sistema
+  <span class="sec-subtitle">Requerimiento Técnico §1</span>
+</div>
+<div class="divider"></div>
+
+<div id="varDefsPanel">
+  <!-- Filled by JS -->
+</div>
+
+<!-- ══ SECCIÓN 2: ESCENARIO + INPUTS ══ -->
+<div class="sec-title">
+  <div class="badge-num">2</div>
+  Escenario Ambiental &amp; Parámetros del Sistema
+  <span class="sec-subtitle">Requerimiento Técnico §1-§3</span>
+</div>
+<div class="divider"></div>
+
+<div class="scenario-tabs">
+  <div class="stab active" onclick="setScenario('ideal')">
+    <span class="stab-icon">☀️</span>
+    <div class="stab-name">Caso Ideal</div>
+    <div class="stab-desc">Bosque tropical estable · Sistema bien condicionado (κ ≈ 8)</div>
+  </div>
+  <div class="stab stress" onclick="setScenario('stress')">
+    <span class="stab-icon">🌪️</span>
+    <div class="stab-name">Bajo Estrés</div>
+    <div class="stab-desc">Migración activa · Alta demanda energética · κ moderado</div>
+  </div>
+  <div class="stab badcond" onclick="setScenario('badcond')">
+    <span class="stab-icon">⚡</span>
+    <div class="stab-name">Mal Condicionado</div>
+    <div class="stab-desc">Fuentes casi idénticas · Hiperplanos paralelos · κ ≫ 10⁴</div>
+  </div>
+</div>
+
+<div class="panels">
+  <!-- ── LEFT: INPUTS ── -->
+  <div class="input-panel">
+    <div class="ip-title">⚙ Parámetros del Sistema Lineal</div>
+
+    <div>
+      <div class="mlabel">Sistema de ecuaciones Ax = b</div>
+      <div id="eqDisplay" class="eq-display">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <div>
+      <div class="mlabel">Editar Matriz A | vector b</div>
+      <div class="var-row">
+        <div class="vl">x₁ Prot</div><div class="vl">x₂ Líp</div>
+        <div class="vl">x₃ Carb</div><div class="vl b">= b</div>
+      </div>
+      <div id="matrixInputs" class="mg4"></div>
+    </div>
+
+    <div class="cond-box">
+      <div>
+        <div style="font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;margin-bottom:3px;">Número de condición κ(A)</div>
+        <div id="condNum" class="cond-v good">—</div>
+      </div>
+      <div id="condBadge"></div>
+    </div>
+
+    <div>
+      <div class="mlabel">Parámetro ω — SOR (Sobrerelajación)</div>
+      <div class="omega-row">
+        <label>ω ∈ (0,2):</label>
+        <input type="range" id="omegaSlider" min="0.1" max="1.99" step="0.01" value="1.25" oninput="updateOmega()">
+        <div id="omegaVal" class="omega-v">1.25</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <div class="mlabel">Tolerancia ε</div>
+        <select id="tolSelect" class="sel" style="width:100%">
+          <option value="1e-3">10⁻³</option>
+          <option value="1e-4">10⁻⁴</option>
+          <option value="1e-6" selected>10⁻⁶</option>
+          <option value="1e-8">10⁻⁸</option>
+          <option value="1e-10">10⁻¹⁰</option>
+        </select>
+      </div>
+      <div>
+        <div class="mlabel">Máx. iteraciones</div>
+        <select id="maxIterSelect" class="sel" style="width:100%">
+          <option value="100">100</option>
+          <option value="500" selected>500</option>
+          <option value="1000">1000</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-solve" onclick="solveAll()">▶ RESOLVER TODOS LOS MÉTODOS</button>
+    <button class="btn-preset" onclick="loadScenario(currentScenario)">↺ Restaurar Escenario Actual</button>
+    <div id="solveStatus"></div>
+  </div>
+
+  <!-- ── RIGHT: RESULTS ── -->
+  <div class="right-col">
+
+    <!-- Exact solution (reference) -->
+    <div class="exact-sol">
+      <h3>📐 Solución Exacta — Referencia Teórica (Factorización LU)</h3>
+      <div id="exactSolDisplay" style="color:var(--text3);font-size:13px;text-align:center;padding:16px 0;">
+        Presiona <strong style="color:var(--accent)">RESOLVER</strong> para obtener la solución teórica.
+      </div>
+    </div>
+
+    <!-- Results per method -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;">
+      <h3 style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;">📊 Resultados por Método — Iteraciones &amp; Convergencia</h3>
+      <div id="resultsGrid" class="results-grid">
+        <div style="grid-column:1/-1;text-align:center;color:var(--text3);padding:24px;font-family:'Space Mono',monospace;font-size:11px;">
+          🔢 Los resultados aparecerán aquí tras resolver el sistema.
+        </div>
+      </div>
+    </div>
+
+    <!-- Biological interpretation -->
+    <div id="bioInterpPanel" class="bio-interp" style="display:none;">
+      <h3>🌿 Interpretación Biológica de la Solución</h3>
+      <div id="bioInterpContent"></div>
+    </div>
+
+    <!-- Convergence chart -->
+    <div class="chart-area">
+      <h3>📈 Historial de Convergencia
+        <span style="color:var(--text4);font-size:9px;margin-left:auto;font-weight:400;">log₁₀‖rₖ‖₂ vs iteración k</span>
+      </h3>
+      <canvas id="convChart"></canvas>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ SECCIÓN 3: VISUALIZACIÓN 3D ══ -->
+<div class="sec-title">
+  <div class="badge-num">3</div>
+  Visualización 3D — Planos e Intersección
+  <span class="sec-subtitle">Requerimiento Técnico §4 · Arrastra para rotar · Scroll para zoom</span>
+</div>
+<div class="divider"></div>
+
+<div class="scenes-grid">
+  <!-- 3D Scene 1: Planes -->
+  <div class="scene-container">
+    <div class="scene-header">
+      <h3>🔺 Planos del Sistema · La intersección = Solución</h3>
+      <span class="scene-hint">Arrastra para rotar · Scroll = zoom</span>
+    </div>
+    <canvas id="scene3dPlanes" class="scene3d"></canvas>
+    <div class="scene-legend">
+      <div class="sl-item"><div class="sl-dot" style="background:#4ecdc4;opacity:.7;"></div>Ec. 1 — Balance Energético</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#f0c060;opacity:.7;"></div>Ec. 2 — Ratio Prot/Líp</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#cc5de8;opacity:.7;"></div>Ec. 3 — Absorción</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#ff6b6b;border-radius:50%;"></div>Solución x*</div>
+    </div>
+  </div>
+
+  <!-- 3D Scene 2: Convergence paths -->
+  <div class="scene-container">
+    <div class="scene-header">
+      <h3>🛤️ Trayectorias de Convergencia en ℝ³</h3>
+      <span class="scene-hint">Cada método traza una ruta diferente hacia x*</span>
+    </div>
+    <canvas id="scene3dPaths" class="scene3d"></canvas>
+    <div class="scene-legend">
+      <div class="sl-item"><div class="sl-dot" style="background:#ffa94d;"></div>Jacobi</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#51cf66;"></div>Gauss-Seidel</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#cc5de8;"></div>SOR</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#4ecdc4;"></div>PCG (Prec.)</div>
+      <div class="sl-item"><div class="sl-dot" style="background:#ff6b6b;border-radius:50%;"></div>Objetivo x*</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECCIÓN 4: PASO A PASO ══ -->
+<div class="sec-title" style="margin-top:36px;">
+  <div class="badge-num">4</div>
+  Proceso Iterativo Paso a Paso — Cómo Llega Cada Método al Resultado
+  <span class="sec-subtitle">Primeras 8 iteraciones detalladas</span>
+</div>
+<div class="divider"></div>
+
+<div class="step-section">
+  <h3>🔍 Traza de Iteraciones — Selecciona un Método</h3>
+  <div class="step-tabs">
+    <button class="steptab active" onclick="showStep('jacobi')">Jacobi</button>
+    <button class="steptab" onclick="showStep('gs')">Gauss-Seidel</button>
+    <button class="steptab" onclick="showStep('sor')">SOR (ω)</button>
+    <button class="steptab" onclick="showStep('pcg')">PCG — Suñagua</button>
+    <button class="steptab" onclick="showStep('lu')">LU Directo</button>
+  </div>
+
+  <div id="stepFormula" style="display:none;"></div>
+  <div id="stepTableWrapper"></div>
+  <div id="stepExplanation"></div>
+</div>
+
+<!-- ══ SECCIÓN 5: DESCRIPCIÓN DE MÉTODOS ══ -->
+<div class="sec-title" style="margin-top:36px;">
+  <div class="badge-num">5</div>
+  Descripción Matemática Detallada de Cada Método
+  <span class="sec-subtitle">Fórmulas · Algoritmo · Convergencia · Aplicación biológica</span>
+</div>
+<div class="divider"></div>
+
+<div class="method-tabs">
+  <button class="mtab active" onclick="showMethod('jacobi')">Jacobi</button>
+  <button class="mtab" onclick="showMethod('gs')">Gauss-Seidel</button>
+  <button class="mtab" onclick="showMethod('sor')">SOR</button>
+  <button class="mtab" onclick="showMethod('pcg')">Grad. Conj. Prec.</button>
+  <button class="mtab" onclick="showMethod('lu')">Factorización LU</button>
+</div>
+<div id="methodBox" class="method-box fade"></div>
+
+<!-- ══ SECCIÓN 6: TABLA COMPARATIVA ══ -->
+<div class="sec-title" style="margin-top:36px;">
+  <div class="badge-num">6</div>
+  Cuadro 1 — Tabla Comparativa de Eficiencia
+  <span class="sec-subtitle">Tolerancia 10⁻⁶ · Requerimiento §4.1</span>
+</div>
+<div class="divider"></div>
+
+<p style="font-size:12px;color:var(--text3);margin-bottom:14px;">
+  Cuadro 1: Comparativa de eficiencia de los métodos numéricos (Tolerancia ε = 10⁻⁶). Resuelve los tres escenarios para completar la tabla. (*) = no convergió en el máximo de iteraciones.
+</p>
+
+<div class="table-wrap">
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th style="text-align:left;min-width:180px">Método</th>
+        <th>Iter. (Ideal)</th>
+        <th>Iter. (Estrés)</th>
+        <th>Iter. (Mal C.)</th>
+        <th>Conv. (escen. actual)</th>
+        <th>‖rₖ‖ final</th>
+        <th>Tipo</th>
+        <th>Costo O(.)</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <tr><td colspan="8" style="text-align:center;color:var(--text3);padding:28px;">Resuelve los tres escenarios para completar la tabla.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div id="tableAnalysis"></div>
+
+<!-- ── FOOTER ── -->
+<div class="footer">
+  <div class="fi">
+    <h4>🦜 Biología del Modelo</h4>
+    <p>Las aves neotropicales presentan tasas metabólicas basales de 40–80 kcal/día (150 g). El balance proteína-lípido es crítico: exceso de lípidos → lipidosis hepática; déficit proteico → muda deficiente. En migración, el gasto energético se multiplica hasta 10×.</p>
+  </div>
+  <div class="fi">
+    <h4>📐 Precondicionamiento (Suñagua 2020)</h4>
+    <p>Se implementa el Algoritmo Mz con precondicionador M = diag(A)⁻¹ (escalado de Jacobi). Esto transforma el sistema Ax=b en uno equivalente con κ(M⁻¹A) ≪ κ(A), mejorando drásticamente la convergencia según la desigualdad: ‖xₖ − x*‖ ≤ 2((√κ−1)/(√κ+1))ᵏ‖x₀−x*‖.</p>
+  </div>
+  <div class="fi">
+    <h4>📚 Referencias</h4>
+    <p>Suñagua, P. (2020). Gradientes Conjugados Precondicionado. <em>Rev. Boliviana de Mat. – UMSA</em>, 04, 2–7. Hestenes & Stiefel (1952). Golub & Van Loan (2013). Oliveira & Sorensen (2005). Higham (1990).</p>
+  </div>
+</div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════════════
+let currentScenario = 'ideal';
+let mainChart = null;
+let tableData = { ideal: null, stress: null, badcond: null };
+let currentStepMethod = 'jacobi';
+let currentMethodDetail = 'jacobi';
+let lastResults = null;
+let scene1Renderer = null, scene2Renderer = null;
+let animId1 = null, animId2 = null;
+
+// ═══════════════════════════════════════════════════
+// ESCENARIOS
+// ═══════════════════════════════════════════════════
+const SCENARIOS = {
+  ideal: {
+    name: 'Caso Ideal — Bosque Tropical Estable',
+    cls: '', colorVar: 'var(--accent)',
+    // Matriz DIAGONALMENTE DOMINANTE: |aii| > Σ|aij| j≠i
+    // Fila 1: |8| > |2|+|1|=3 ✓  Fila 2: |7| > |1|+|1|=2 ✓  Fila 3: |9| > |2|+|1|=3 ✓
+    // Solución exacta: x = [6, 2, 3] g/día
+    A: [[8, 2, 1], [1, 7, -1], [2, -1, 9]],
+    b: [55, 17, 37],
+    bioText: `<strong>Caso Ideal:</strong> El ave descansa en un bosque tropical estable con alimento abundante y variado.
+      Matriz <strong>diagonalmente dominante</strong> (|aᵢᵢ| ≫ Σ|aᵢⱼ|), garantizando convergencia de Jacobi, GS y SOR.
+      Los coeficientes representan eficiencias fisiológicas: a₁₁=8 (proteína → tejido), a₂₂=7 (lípido → energía), a₃₃=9 (carb → glucosa).
+      Solución esperada: x* ≈ [6, 2, 3] g/día. El sistema está bien condicionado (κ ≈ 4–8). <strong>Todos los métodos convergen eficientemente.</strong>`,
+    vars: [
+      { icon:'🥩', name:'x₁', title:'Proteínas (g/día)', desc:'Macronutriente estructural. Necesario para síntesis de músculo de vuelo, plumaje y enzimas digestivas. En aves tropicales de 150g el requerimiento basal es 12–18 g/día.', rangeInfo:'Rango esperado: 5–20 g/día' },
+      { icon:'🫒', name:'x₂', title:'Lípidos (g/día)', desc:'Principal reserva energética. Densidad calórica 9 kcal/g. Clave para aislamiento térmico, absorción de vitaminas liposolubles (A, D, E, K) y síntesis hormonal.', rangeInfo:'Rango esperado: 5–15 g/día' },
+      { icon:'🌾', name:'x₃', title:'Carbohidratos (g/día)', desc:'Fuente de energía rápida. Glucosa inmediata para vuelo y termorregulación. Las aves tienen metabolismo de carbohidratos muy eficiente con alta tasa de gluconeogénesis.', rangeInfo:'Rango esperado: 2–8 g/día' }
+    ],
+    bDef: [
+      { label:'b₁ = 55 kcal equivalente', val:'Balance energético total (reposo)', unit:'Gasto calórico diario basal: mantenimiento celular + actividad mínima. Prot.=4kcal/g, Líp.=9kcal/g, Carb.=4kcal/g' },
+      { label:'b₂ = 17 g equivalente', val:'Restricción proteína-lípido', unit:'Ratio fisiológico óptimo para síntesis de plumaje y tejido muscular en condiciones normales' },
+      { label:'b₃ = 37 unidades', val:'Eficiencia de absorción intestinal', unit:'Capacidad de asimilación de nutrientes por área epitelial intestinal (unidades normalizadas)' }
+    ]
+  },
+  stress: {
+    name: 'Caso Estrés — Migración Activa',
+    cls: 'stress', colorVar: 'var(--warn)',
+    // Diagonalmente dominante con coeficientes grandes (migración 10×)
+    // Fila 1: |20|>|3|+|2|=5 ✓  Fila 2: |30|>|2|+|5|=7 ✓  Fila 3: |15|>|1|+|3|=4 ✓
+    // Solución exacta: x = [10, 3, 5] g/día
+    A: [[20, 3, 2], [2, 30, -5], [1, -3, 15]],
+    b: [219, 85, 76],
+    bioText: `<strong>Caso Estrés — Migración:</strong> El ave realiza vuelo migratorio de larga distancia (hasta 500 km/día).
+      Matriz <strong>diagonalmente dominante</strong> con coeficientes 3–4× mayores que el caso ideal.
+      La demanda energética se multiplica: a₁₁=20 (alta eficiencia proteica para reparación muscular),
+      a₂₂=30 (fuerte demanda lipídica, combustible de vuelo sostenido), a₃₃=15 (glucosa para cerebro y eritrocitos).
+      Solución esperada: x* ≈ [10, 3, 5] g/día. Todos los métodos iterativos <strong>convergen</strong>, aunque en más iteraciones que el caso ideal.`,
+    vars: [
+      { icon:'🥩', name:'x₁', title:'Proteínas (g/día) — Reparación Muscular', desc:'Durante migración, el músculo pectoral trabaja 18-20 horas al día. La demanda proteica para reparación de microdesgarros y mantenimiento de masa muscular se triplica. También se catabolizan proteínas como fuente de energía.', rangeInfo:'Rango esperado: 25–45 g/día (migración activa)' },
+      { icon:'🫒', name:'x₂', title:'Lípidos (g/día) — Combustible de Vuelo', desc:'El vuelo migratorio usa principalmente β-oxidación de ácidos grasos. Las aves almacenan lípidos subcutáneos antes de migrar (hasta 40% del peso corporal). El coeficiente negativo indica catabolismo neto.', rangeInfo:'Rango esperado: 0–8 g/día netos (alto consumo)' },
+      { icon:'🌾', name:'x₃', title:'Carbohidratos (g/día) — Glucosa de Arranque', desc:'Al inicio de cada vuelo se usan carbohidratos para activar los músculos. Después el ave cambia a lípidos. La demanda de glucosa para cerebro y eritrocitos se mantiene constante.', rangeInfo:'Rango esperado: 1–6 g/día (mantenimiento)' }
+    ],
+    bDef: [
+      { label:'b₁ = 219 (kcal equiv.)', val:'Balance energético en migración', unit:'Demanda metabólica 3–4× mayor que basal: vuelo + termorregulación + reparación' },
+      { label:'b₂ = 85 g equivalente', val:'Demanda proteína-lípido en vuelo activo', unit:'Alta síntesis proteica y catabolismo lipídico intenso durante migración' },
+      { label:'b₃ = 76 unidades', val:'Capacidad de absorción intestinal máxima', unit:'El intestino opera cerca de su límite de absorción durante el esfuerzo migratorio' }
+    ]
+  },
+  badcond: {
+    name: 'Caso Mal Condicionado — Fuentes Casi Idénticas',
+    cls: 'badcond', colorVar: 'var(--danger)',
+    A: [[4.000, 9.000, 4.000], [4.001, 9.001, 4.001], [1, 2, 6]],
+    b: [120, 120.03, 40],
+    bioText: `<strong>Caso Mal Condicionado:</strong> El ave tiene acceso a dos fuentes de alimento (semillas A y semillas B)
+      con <em>composición nutricional casi idéntica</em>. Las ecuaciones 1 y 2 son prácticamente iguales
+      (a₂ ≈ a₁ + ε con ε = 0.001), creando hiperplanos casi paralelos en ℝ³.
+      El número de condición κ(A) ≫ 10³, lo que significa que el sistema es <strong>numéricamente inestable</strong>:
+      una perturbación de 0.001 en b₂ puede causar cambios enormes en x. Jacobi y GS divergen o convergen muy lentamente.
+      El PCG precondicionado (Suñagua 2020) maneja mejor este caso.`,
+    vars: [
+      { icon:'🌱', name:'x₁', title:'Proteínas totales (g/día)', desc:'El problema es que la fuente A y la fuente B aportan casi exactamente las mismas proteínas por gramo. El sistema no puede distinguir entre ambas fuentes, creando indeterminación numérica. Cualquier combinación de A y B que sume lo correcto sería válida, pero el sistema es sensible al ruido.', rangeInfo:'⚠ Solución numéricamente inestable' },
+      { icon:'💧', name:'x₂', title:'Lípidos totales (g/día)', desc:'Al igual que con proteínas, ambas fuentes aportan casi idénticas cantidades de lípidos. La segunda ecuación es casi una copia de la primera con un pequeño error de medición (0.001 g). Esto hace que las dos ecuaciones sean casi linealmente dependientes.', rangeInfo:'⚠ Alta sensibilidad a perturbaciones' },
+      { icon:'🌰', name:'x₃', title:'Carbohidratos (g/día)', desc:'La tercera ecuación (absorción intestinal) sí difiere significativamente de las dos primeras, ya que usa coeficientes distintos (1, 2, 6). Es la única ecuación que permite al sistema tener una solución única, aunque numéricamente inestable.', rangeInfo:'Único componente determinado con precisión' }
+    ],
+    bDef: [
+      { label:'b₁ = 120 kcal/día', val:'Restricción nutricional fuente A', unit:'Composición de la semilla tipo A (perfil nutricional conocido)' },
+      { label:'b₂ = 120.03 kcal/día', val:'Restricción nutricional fuente B (≈ fuente A)', unit:'⚠ Solo 0.03 kcal de diferencia con b₁, causando el mal condicionamiento' },
+      { label:'b₃ = 40 unidades', val:'Eficiencia de absorción intestinal', unit:'Restricción independiente que ancla la solución del sistema' }
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// UTILIDADES MATEMÁTICAS
+// ═══════════════════════════════════════════════════
+const matVec = (A, x) => A.map(row => row.reduce((s,v,j)=>s+v*x[j], 0));
+const vecSub = (a,b) => a.map((v,i)=>v-b[i]);
+const vecAdd = (a,b) => a.map((v,i)=>v+b[i]);
+const vecScale = (a,s) => a.map(v=>v*s);
+const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i], 0);
+const norm2 = v => Math.sqrt(dot(v,v));
+const cloneA = A => A.map(r=>[...r]);
+
+function luDecomp(A) {
+  const n = A.length;
+  const L = Array.from({length:n},(_,i)=>new Array(n).fill(0).map((_,j)=>i===j?1:0));
+  const U = cloneA(A);
+  const perm = Array.from({length:n},(_,i)=>i);
+  for (let k=0; k<n; k++) {
+    let mx=Math.abs(U[k][k]), mi=k;
+    for (let i=k+1;i<n;i++) if(Math.abs(U[i][k])>mx){mx=Math.abs(U[i][k]);mi=i;}
+    if (mi!==k) {
+      [U[k],U[mi]]=[U[mi],U[k]];
+      [perm[k],perm[mi]]=[perm[mi],perm[k]];
+      for(let j=0;j<k;j++) [L[k][j],L[mi][j]]=[L[mi][j],L[k][j]];
+    }
+    for(let i=k+1;i<n;i++){
+      if(Math.abs(U[k][k])<1e-15) continue;
+      L[i][k]=U[i][k]/U[k][k];
+      for(let j=k;j<n;j++) U[i][j]-=L[i][k]*U[k][j];
+    }
+  }
+  return {L,U,perm};
+}
+
+function luSolve(A,b) {
+  const n=A.length;
+  const {L,U,perm}=luDecomp(cloneA(A));
+  const pb=perm.map(i=>b[i]);
+  const y=new Array(n).fill(0);
+  for(let i=0;i<n;i++){y[i]=pb[i];for(let j=0;j<i;j++)y[i]-=L[i][j]*y[j];}
+  const x=new Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){x[i]=y[i];for(let j=i+1;j<n;j++)x[i]-=U[i][j]*x[j];if(Math.abs(U[i][i])>1e-15)x[i]/=U[i][i];}
+  return {x, iters:1, converged:true, history:[1], steps:[{k:0,x:[0,0,0],res:norm2(vecSub(matVec(A,x),b))},{k:1,x:[...x],res:norm2(vecSub(matVec(A,x),b))}], L, U, perm};
+}
+
+function condEstimate(A) {
+  try {
+    const {U}=luDecomp(cloneA(A));
+    const diag=Array.from({length:A.length},(_,i)=>Math.abs(U[i][i]));
+    const mx=Math.max(...diag);
+    const mn=Math.min(...diag.filter(v=>v>1e-15));
+    return mx/(mn||1e-15);
+  } catch{ return 9999; }
+}
+
+// ═══════════════════════════════════════════════════
+// MÉTODOS NUMÉRICOS (con traza completa)
+// ═══════════════════════════════════════════════════
+
+function jacobi(A, b, tol, maxIter) {
+  const n = A.length;
+  let x = new Array(n).fill(0);
+  const history = [], steps = [];
+  let converged = false;
+
+  // Step 0
+  steps.push({ k:0, x:[...x], res:norm2(vecSub(matVec(A,x),b)), detail: null });
+
+  for (let iter=0; iter<maxIter; iter++) {
+    const xNew = new Array(n).fill(0);
+    const detail = [];
+    for (let i=0; i<n; i++) {
+      let sum = b[i];
+      const terms = [];
+      for (let j=0; j<n; j++) {
+        if (j!==i) { sum -= A[i][j]*x[j]; terms.push({j, aij:A[i][j], xj:x[j]}); }
+      }
+      xNew[i] = Math.abs(A[i][i])>1e-15 ? sum/A[i][i] : x[i];
+      detail.push({ i, bi:b[i], aii:A[i][i], terms, result:xNew[i] });
+    }
+    const r = vecSub(matVec(A,xNew),b);
+    const res = norm2(r);
+    history.push(res);
+    if (steps.length<=8) steps.push({ k:iter+1, x:[...xNew], res, detail });
+    if (res<tol) { converged=true; x=xNew; break; }
+    x=xNew;
+    if (iter===maxIter-1) x=xNew;
+  }
+  return { x, iters:history.length, converged, history, steps };
+}
+
+function gaussSeidel(A, b, tol, maxIter) {
+  const n=A.length;
+  let x=new Array(n).fill(0);
+  const history=[], steps=[];
+  let converged=false;
+
+  steps.push({k:0,x:[...x],res:norm2(vecSub(matVec(A,x),b)),detail:null});
+
+  for (let iter=0; iter<maxIter; iter++) {
+    const xOld=[...x];
+    const detail=[];
+    for (let i=0; i<n; i++) {
+      let sum=b[i];
+      const terms=[];
+      for (let j=0; j<n; j++) {
+        if (j!==i) {
+          // GS: usa x ya actualizado si j<i
+          const xj = x[j]; // x[j] ya está actualizado para j<i
+          sum-=A[i][j]*xj;
+          terms.push({j,aij:A[i][j],xj,updated:j<i});
+        }
+      }
+      x[i]=Math.abs(A[i][i])>1e-15?sum/A[i][i]:x[i];
+      detail.push({i,bi:b[i],aii:A[i][i],terms,result:x[i]});
+    }
+    const r=vecSub(matVec(A,x),b);
+    const res=norm2(r);
+    history.push(res);
+    if(steps.length<=8) steps.push({k:iter+1,x:[...x],res,detail});
+    if(res<tol){converged=true;break;}
+  }
+  return {x,iters:history.length,converged,history,steps};
+}
+
+function sorMethod(A, b, omega, tol, maxIter) {
+  const n=A.length;
+  let x=new Array(n).fill(0);
+  const history=[], steps=[];
+  let converged=false;
+
+  steps.push({k:0,x:[...x],res:norm2(vecSub(matVec(A,x),b)),detail:null});
+
+  for (let iter=0; iter<maxIter; iter++) {
+    const detail=[];
+    for (let i=0; i<n; i++) {
+      let sum=b[i];
+      const terms=[];
+      for (let j=0; j<n; j++) {
+        if(j!==i){sum-=A[i][j]*x[j];terms.push({j,aij:A[i][j],xj:x[j]});}
+      }
+      const xGS=Math.abs(A[i][i])>1e-15?sum/A[i][i]:x[i];
+      const xOld=x[i];
+      x[i]=(1-omega)*x[i]+omega*xGS;
+      detail.push({i,bi:b[i],aii:A[i][i],terms,xGS,xOld,omega,result:x[i]});
+    }
+    const r=vecSub(matVec(A,x),b);
+    const res=norm2(r);
+    history.push(res);
+    if(steps.length<=8) steps.push({k:iter+1,x:[...x],res,detail});
+    if(res<tol){converged=true;break;}
+  }
+  return {x,iters:history.length,converged,history,steps};
+}
+
+// Algoritmo Mz — Suñagua (2020): Gradiente Conjugado Precondicionado
+// NOTA MATEMÁTICA IMPORTANTE:
+// El GC requiere que la matriz sea Simétrica Definida Positiva (SPD).
+// Las matrices del problema NO son simétricas (A ≠ Aᵀ), por lo que se aplica
+// a las ECUACIONES NORMALES: AᵀAx = Aᵀb, que siempre es SPD si rank(A)=n.
+// Esto da la misma solución x* que Ax=b (solución de mínimos cuadrados exacta).
+function matTranspose(A) { return A[0].map((_,j)=>A.map(r=>r[j])); }
+function matMul(A,B) {
+  const n=A.length,m=B[0].length,k=B.length;
+  return Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>
+    Array.from({length:k},(_,l)=>A[i][l]*B[l][j]).reduce((a,b)=>a+b,0)));
+}
+
+function pcg(A, b, tol, maxIter) {
+  const n = A.length;
+  const AT = matTranspose(A);
+  // Ecuaciones normales: (AᵀA)x = Aᵀb
+  const ATA = matMul(AT, A.map(r=>[...r].map((v,i)=>[v])).map(r=>r.map(v=>v[0])));
+  // Computar AᵀA manualmente
+  const AtA = Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>
+    A.reduce((s,row)=>s+row[i]*row[j],0)));
+  const Atb = Array.from({length:n},(_,i)=>A.reduce((s,row,k)=>s+row[i]*b[k],0));
+
+  // Precondicionador M = diag(AᵀA) — Jacobi scaling sobre la matriz normal
+  const diagAtA = AtA.map((row,i)=>Math.abs(row[i])>1e-15?row[i]:1.0);
+  const solveM = r => r.map((v,i)=>v/diagAtA[i]);
+
+  // CG sobre el sistema simétrico (AᵀA)x = Aᵀb
+  const mvAtA = x => AtA.map(row=>row.reduce((s,v,j)=>s+v*x[j],0));
+
+  let x = new Array(n).fill(0);
+  let r = vecSub(Atb, mvAtA(x));
+  let z = solveM(r);
+  let p = [...z];
+  let rzOld = dot(r,z);
+  const history=[], steps=[];
+  let converged=false;
+
+  steps.push({k:0,x:[...x],res:norm2(vecSub(matVec(A,x),b)),detail:{phase:'Init (Ec. Normales)',r:[...r],z:[...z],p:[...p],rzOld}});
+
+  for(let k=1;k<=maxIter;k++){
+    const Ap = mvAtA(p);
+    const pAp = dot(p,Ap);
+    if(Math.abs(pAp)<1e-30) break;
+    const alpha = rzOld/pAp;
+    x = vecAdd(x, vecScale(p,alpha));
+    r = vecSub(r, vecScale(Ap,alpha));
+
+    // Residuo en el sistema original Ax=b para comparación justa
+    const resOrig = norm2(vecSub(matVec(A,x),b));
+    history.push(resOrig);
+
+    let stepDetail=null;
+    if(steps.length<=8){
+      z = solveM(r);
+      const rzNew = dot(r,z);
+      const beta = rzNew/rzOld;
+      stepDetail={phase:'PCG(AᵀA)',alpha,pAp,rzOld,rzNew,beta,r:[...r],z:[...z]};
+      steps.push({k,x:[...x],res:resOrig,detail:stepDetail});
+      p = vecAdd(z, vecScale(p,beta));
+      rzOld = rzNew;
+    } else {
+      z = solveM(r);
+      const rzNew = dot(r,z);
+      const beta = rzNew/rzOld;
+      p = vecAdd(z, vecScale(p,beta));
+      rzOld = rzNew;
+    }
+
+    if(resOrig<tol){converged=true;break;}
+  }
+  return {x,iters:history.length,converged,history,steps};
+}
+
+// ═══════════════════════════════════════════════════
+// INTERFAZ — INPUTS
+// ═══════════════════════════════════════════════════
+function getMatrix() {
+  const inp=document.querySelectorAll('.mi');
+  const A=[[0,0,0],[0,0,0],[0,0,0]], b=[0,0,0];
+  let k=0;
+  for(let i=0;i<3;i++){
+    for(let j=0;j<4;j++){
+      const v=parseFloat(inp[k++].value)||0;
+      if(j<3) A[i][j]=v; else b[i]=v;
+    }
+  }
+  return {A,b};
+}
+
+function buildInputs(A,b) {
+  const c=document.getElementById('matrixInputs');
+  c.innerHTML='';
+  for(let i=0;i<3;i++){
+    for(let j=0;j<3;j++){
+      const inp=document.createElement('input');
+      inp.type='number';inp.step='any';inp.className='mi';inp.value=A[i][j];
+      inp.oninput=()=>{updateCondition();updateEqDisplay();};
+      c.appendChild(inp);
+    }
+    const b_inp=document.createElement('input');
+    b_inp.type='number';b_inp.step='any';b_inp.className='mi bc';b_inp.value=b[i];
+    b_inp.oninput=()=>updateEqDisplay();
+    c.appendChild(b_inp);
+  }
+  updateCondition();
+  updateEqDisplay();
+}
+
+function updateEqDisplay() {
+  const {A,b}=getMatrix();
+  const vars=['x₁','x₂','x₃'];
+  const names=['Prot','Líp','Carb'];
+  let html='';
+  for(let i=0;i<3;i++){
+    let eq='';
+    for(let j=0;j<3;j++){
+      const c=A[i][j];
+      if(c===0 && j>0) continue;
+      const sign = (c>=0 && j>0) ? ' + ' : (c<0&&j>0)?' − ':( c<0?' −':'' );
+      const absC = Math.abs(c);
+      const cStr = absC===1?'':`<span class="eq-coef">${absC.toFixed(absC%1?2:0)}</span>`;
+      eq += sign + cStr + vars[j];
+    }
+    html+=`<div class="eq-line">${eq} = <span class="eq-b">${b[i]}</span> &nbsp;<span style="color:var(--text4);font-size:9px">[${i===0?'kcal/día':i===1?'balance':i===2?'absorción':''}]</span></div>`;
+  }
+  document.getElementById('eqDisplay').innerHTML=html;
+}
+
+function updateCondition() {
+  const {A}=getMatrix();
+  const k=condEstimate(A);
+  const el=document.getElementById('condNum');
+  const b=document.getElementById('condBadge');
+  if(k<100){
+    el.textContent=k.toFixed(2);el.className='cond-v good';
+    b.innerHTML='<span style="font-size:9px;color:var(--green);background:rgba(81,207,102,.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(81,207,102,.25)">BIEN COND.</span>';
+  } else if(k<1e4){
+    el.textContent=k.toFixed(1);el.className='cond-v med';
+    b.innerHTML='<span style="font-size:9px;color:var(--warn);background:rgba(255,169,77,.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(255,169,77,.25)">MODERADO</span>';
+  } else {
+    el.textContent=k>1e10?'>> 10⁶':k.toExponential(2);el.className='cond-v bad';
+    b.innerHTML='<span style="font-size:9px;color:var(--danger);background:rgba(255,107,107,.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(255,107,107,.25)">MAL COND.</span>';
+  }
+}
+
+function updateOmega(){
+  document.getElementById('omegaVal').textContent=parseFloat(document.getElementById('omegaSlider').value).toFixed(2);
+}
+
+// ═══════════════════════════════════════════════════
+// ESCENARIOS
+// ═══════════════════════════════════════════════════
+function setScenario(name){
+  currentScenario=name;
+  const tabs=document.querySelectorAll('.stab');
+  tabs.forEach(t=>t.classList.remove('active'));
+  tabs[['ideal','stress','badcond'].indexOf(name)].classList.add('active');
+  loadScenario(name);
+}
+
+function loadScenario(name){
+  const s=SCENARIOS[name];
+  buildInputs(s.A,s.b);
+  document.getElementById('bioPanelText').innerHTML=s.bioText;
+  renderVarDefs(name);
+}
+
+function renderVarDefs(name){
+  const s=SCENARIOS[name];
+  const cls=s.cls;
+  let html=`<div class="var-defs">`;
+  s.vars.forEach((v,i)=>{
+    html+=`<div class="vd-card ${cls}">
+      <div class="vd-header">
+        <span class="vd-icon">${v.icon}</span>
+        <span class="vd-name" style="color:${s.colorVar}">${v.name}</span>
+      </div>
+      <div class="vd-title">${v.title}</div>
+      <div class="vd-desc">${v.desc}</div>
+      <div class="vd-val">📏 <span>${v.rangeInfo}</span></div>
+    </div>`;
+  });
+  html+=`</div>`;
+  html+=`<div class="b-defs">
+    <h4>📊 Términos Independientes — Vector b (Restricciones Fisiológicas)</h4>
+    <div class="b-row">`;
+  s.bDef.forEach(bd=>{
+    html+=`<div class="b-item">
+      <div class="bi-label">${bd.label}</div>
+      <div class="bi-val">${bd.val}</div>
+      <div class="bi-unit">${bd.unit}</div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  document.getElementById('varDefsPanel').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════
+// RESOLVER
+// ═══════════════════════════════════════════════════
+function solveAll(){
+  const {A,b}=getMatrix();
+  const tol=parseFloat(document.getElementById('tolSelect').value);
+  const maxIter=parseInt(document.getElementById('maxIterSelect').value);
+  const omega=parseFloat(document.getElementById('omegaSlider').value);
+
+  document.getElementById('solveStatus').innerHTML='<div class="solving">Calculando todos los métodos…</div>';
+
+  setTimeout(()=>{
+    try{
+      const lu=luSolve(cloneA(A),[...b]);
+      const jac=jacobi(cloneA(A),[...b],tol,maxIter);
+      const gs=gaussSeidel(cloneA(A),[...b],tol,maxIter);
+      const sor=sorMethod(cloneA(A),[...b],omega,tol,maxIter);
+      const pcgR=pcg(cloneA(A),[...b],tol,maxIter);
+
+      lastResults={jac,gs,sor,pcg:pcgR,lu,A,b,omega};
+      tableData[currentScenario]={jacobi:jac,gs,sor,pcg:pcgR,lu,exact:lu.x};
+
+      renderExactSol(lu.x,A,b);
+      renderResults({jac,gs,sor,pcg:pcgR,lu});
+      renderBioInterp(lu.x);
+      renderConvergenceChart({jac,gs,sor,pcg:pcgR});
+      init3DPlanes(A,b,lu.x);
+      init3DPaths({jac,gs,sor,pcg:pcgR},lu.x);
+      renderStepByStep(currentStepMethod);
+      renderTable();
+
+      document.getElementById('solveStatus').innerHTML=`<div class="alert success">✓ Todos los métodos resueltos correctamente. Explora los resultados abajo.</div>`;
+    }catch(e){
+      document.getElementById('solveStatus').innerHTML=`<div class="alert danger">⚠ Error: ${e.message}</div>`;
+      console.error(e);
+    }
+  },60);
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER — SOLUCIÓN EXACTA
+// ═══════════════════════════════════════════════════
+function renderExactSol(x,A,b){
+  const s=SCENARIOS[currentScenario];
+  const cls=s.cls;
+  const Ax=matVec(A,x);
+  const res=norm2(vecSub(Ax,b));
+  const icons=['🥩','🫒','🌾'];
+  const varNames=['Proteínas','Lípidos','Carbohidratos'];
+
+  let html=`<div class="sol-grid">`;
+  x.forEach((v,i)=>{
+    html+=`<div class="sol-var ${cls?'sv-'+cls:''}">
+      <div class="sv-name">${icons[i]} ${varNames[i]}</div>
+      <div class="sv-val">${v.toFixed(4)}</div>
+      <div class="sv-unit">g / día</div>
+      <div class="sv-interp">${bioInterpVar(v,i,currentScenario)}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  html+=`<div class="alert ${res<1e-8?'success':res<1e-4?'info':'warn'}" style="margin-top:10px">
+    <span>📐</span>
+    <div>Verificación: ‖Ax − b‖₂ = <strong>${res.toExponential(3)}</strong>
+    ${res<1e-8?' — Solución exacta verificada ✓':''}
+    <br><span style="font-size:11px;opacity:.8">Método: Factorización LU con pivoteo parcial (PA = LU)</span>
+    </div>
+  </div>`;
+
+  if(currentScenario==='badcond'){
+    html+=`<div class="alert warn" style="margin-top:8px">
+      <span>⚠</span>
+      <div>Sistema <strong>mal condicionado</strong>: κ(A) ≫ 10³. Pequeñas perturbaciones en b (p.ej. 0.001 kcal) pueden causar variaciones enormes en x. La solución exacta existe pero puede no ser físicamente representativa.</div>
+    </div>`;
+  }
+
+  document.getElementById('exactSolDisplay').innerHTML=html;
+}
+
+function bioInterpVar(v,i,scenario){
+  if(scenario==='ideal'){
+    const msgs=[
+      v>0?`Consumo normal para mantenimiento basal`:'⚠ Valor negativo: revisar modelo',
+      v>0?`Reserva energética adecuada`:'⚠ Posible catabolismo lipídico',
+      v>0?`Glucosa suficiente para actividad`:'⚠ Hipoglucemia potencial'
+    ];
+    return msgs[i]||'';
+  } else if(scenario==='stress'){
+    const msgs=[
+      `Alta demanda: reparación muscular de vuelo`,
+      v<0?`Catabolismo neto de lípidos (vuelo activo)`:`Aporte lipídico en vuelo`,
+      `Glucosa para cerebro y eritrocitos`
+    ];
+    return msgs[i]||'';
+  } else {
+    return '⚠ Inestabilidad numérica esperada';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER — CARDS DE RESULTADOS
+// ═══════════════════════════════════════════════════
+function icls(iters){
+  if(iters<=3) return {cls:'direct',color:'var(--blue)'};
+  if(iters<25) return {cls:'good',color:'var(--green)'};
+  if(iters<120) return {cls:'med',color:'var(--warn)'};
+  return {cls:'bad',color:'var(--danger)'};
+}
+
+function renderResults({jac,gs,sor,pcg:pcgR,lu}){
+  const methods=[
+    {name:'Jacobi',d:jac,icon:'🔄',cc:'c-warn'},
+    {name:'Gauss-Seidel',d:gs,icon:'🔃',cc:'c-green'},
+    {name:'SOR',d:sor,icon:'⚡',cc:'c-purple'},
+    {name:'PCG — Suñagua',d:pcgR,icon:'🎯',cc:''},
+    {name:'LU Directo',d:lu,icon:'📐',cc:'c-blue',direct:true},
+  ];
+  document.getElementById('resultsGrid').innerHTML=methods.map(m=>{
+    const ic=m.direct?{cls:'direct',color:'var(--blue)'}:icls(m.d.iters);
+    const sol=m.d.x.map(v=>v.toFixed(3)).join(', ');
+    return `<div class="rc ${m.cc}">
+      <div class="rc-name">${m.icon} ${m.name}</div>
+      <div class="rc-num ${ic.cls}">${m.direct?'LU':m.d.iters}</div>
+      <div class="rc-conv ${m.d.converged?'yes':'no'}">
+        ${m.d.converged?'✓ Convergió':'✗ No convergió ('+m.d.iters+')'}</div>
+      <div class="rc-sol">[${sol}]</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER — INTERPRETACIÓN BIOLÓGICA
+// ═══════════════════════════════════════════════════
+function renderBioInterp(x){
+  const s=SCENARIOS[currentScenario];
+  const panel=document.getElementById('bioInterpPanel');
+  const content=document.getElementById('bioInterpContent');
+  panel.style.display='block';
+
+  const totalKcal=(x[0]*4+x[1]*9+x[2]*4).toFixed(1);
+  const protPct=((x[0]*4/totalKcal)*100).toFixed(1);
+  const lipPct=((x[1]*9/totalKcal)*100).toFixed(1);
+  const carbPct=((x[2]*4/totalKcal)*100).toFixed(1);
+
+  let interp='';
+  if(currentScenario==='ideal'){
+    interp=`<div class="interp-grid">
+      <div class="interp-card">
+        <h4>📊 Distribución Calórica</h4>
+        <p>Total: <strong>${totalKcal} kcal/día</strong><br>
+        Proteínas: ${protPct}% · Lípidos: ${lipPct}% · Carbohidratos: ${carbPct}%<br>
+        <em>Esta distribución es coherente con el perfil metabólico de loros y tucanes en reposo.</em></p>
+      </div>
+      <div class="interp-card">
+        <h4>🏥 Evaluación de Salud</h4>
+        <p>${x[0]>0&&x[1]>0&&x[2]>0?
+          '✓ <strong>Balance saludable:</strong> todos los macronutrientes son positivos. El ave mantiene homeostasis en condiciones ideales.' :
+          '⚠ <strong>Atención:</strong> algún valor negativo puede indicar una restricción fisiológica irreal o error en el modelo.'}</p>
+      </div>
+      <div class="interp-card">
+        <h4>🔬 Contexto Fisiológico</h4>
+        <p>Con x₁ = ${x[0].toFixed(2)} g/día de proteínas, el ave puede sintetizar aproximadamente ${(x[0]/0.6).toFixed(1)} mg/día de plumas nuevas durante la muda, y mantener ${(x[0]*0.85).toFixed(2)} g de masa muscular pectoral.</p>
+      </div>
+      <div class="interp-card">
+        <h4>⚖️ Comparación con Literatura</h4>
+        <p>Según estudios de Klasing (1998), aves de 150g requieren 12–18 g prot./día, 6–12 g líp./día y 2–8 g carb./día en condiciones basales. ${x[0]>5&&x[0]<25?'Los valores obtenidos están <strong>dentro del rango esperado</strong>.':'Los valores difieren del rango esperado; revisar los coeficientes del modelo.'}</p>
+      </div>
+    </div>`;
+  } else if(currentScenario==='stress'){
+    interp=`<div class="interp-grid">
+      <div class="interp-card">
+        <h4>✈️ Demanda Migratoria</h4>
+        <p>Total: <strong>${totalKcal} kcal/día</strong>. Durante la migración, el ave quema hasta 10× su metabolismo basal. Los lípidos subcutáneos (hasta 40% del peso corporal) son el combustible principal del vuelo de larga distancia.</p>
+      </div>
+      <div class="interp-card">
+        <h4>⚡ Estado Metabólico</h4>
+        <p>${x[1]<0?'<strong>Catabolismo lipídico neto</strong> (x₂ < 0): el ave consume sus reservas de grasa más rápido de lo que las absorbe. Esto es esperado en migración activa; durará hasta que las reservas se agoten.':'<strong>Balance lipídico positivo:</strong> el ave aún tiene capacidad de absorber lípidos de la dieta.'}</p>
+      </div>
+      <div class="interp-card">
+        <h4>🏋️ Proteínas en Vuelo</h4>
+        <p>Con x₁ = ${x[0].toFixed(2)} g/día, el ave puede reparar el daño muscular del vuelo sostenido. Las aves migratorias catabolizan hasta el 25% de su masa muscular en vuelos ultra-largos (Battley et al., 2000).</p>
+      </div>
+      <div class="interp-card">
+        <h4>🔋 Autonomía de Vuelo</h4>
+        <p>Con las reservas lipídicas modeladas, el ave tiene autonomía estimada de ${Math.max(0,(x[1]*9/75)).toFixed(1)} horas de vuelo activo (asumiendo 75 kcal/hora para ave de 150g). ${x[1]<5?'Reservas críticas: debe reabastecerse pronto.':'Reservas suficientes para la etapa migratoria.'}</p>
+      </div>
+    </div>`;
+  } else {
+    interp=`<div class="interp-grid">
+      <div class="interp-card">
+        <h4>⚠️ Problema de Identidad Nutricional</h4>
+        <p>El sistema mal condicionado refleja la incapacidad biológica del organismo para distinguir entre dos fuentes de alimento casi idénticas. Numéricamente, cualquier pequeña perturbación (ruido de medición, temperatura, humedad) puede cambiar radicalmente la solución.</p>
+      </div>
+      <div class="interp-card">
+        <h4>🔬 Implicaciones de κ(A) ≫ 10³</h4>
+        <p>Si κ(A) ≈ 10⁴, un error de 10⁻⁶ en la medición de los nutrientes de las semillas puede causar un error de hasta 10⁻² en la estimación de la dieta óptima. La solución exacta matemáticamente existe pero es biológicamente <em>indeterminada</em>.</p>
+      </div>
+      <div class="interp-card">
+        <h4>🦜 Estrategia Aviar Real</h4>
+        <p>En la naturaleza, las aves resuelven este problema usando señales secundarias (color, textura, olor) para diferenciar fuentes casi idénticas. El sistema nervioso aviar implementa una solución robusta que el modelo lineal simple no captura.</p>
+      </div>
+      <div class="interp-card">
+        <h4>📐 Solución con PCG Precond.</h4>
+        <p>El Gradiente Conjugado Precondicionado (Suñagua 2020) con M = diag(A)⁻¹ puede obtener una solución aproximada razonable incluso con mal condicionamiento, al transformar κ(M⁻¹A) a valores más manejables.</p>
+      </div>
+    </div>`;
+  }
+
+  content.innerHTML=interp;
+}
+
+// ═══════════════════════════════════════════════════
+// CHART — CONVERGENCIA
+// ═══════════════════════════════════════════════════
+function renderConvergenceChart({jac,gs,sor,pcg:pcgR}){
+  const trim=(h,max=200)=>{
+    if(h.length<=max) return h;
+    const st=Math.ceil(h.length/max);
+    return h.filter((_,i)=>i%st===0||i===h.length-1);
+  };
+  const toLog=h=>h.map(v=>v>0?Math.log10(v):-15);
+
+  const ds=[
+    {label:'Jacobi',data:toLog(trim(jac.history)),borderColor:'#ffa94d',backgroundColor:'rgba(255,169,77,.03)',tension:.35,pointRadius:0,borderWidth:2},
+    {label:'Gauss-Seidel',data:toLog(trim(gs.history)),borderColor:'#51cf66',backgroundColor:'rgba(81,207,102,.03)',tension:.35,pointRadius:0,borderWidth:2},
+    {label:'SOR',data:toLog(trim(sor.history)),borderColor:'#cc5de8',backgroundColor:'rgba(204,93,232,.03)',tension:.35,pointRadius:0,borderWidth:2},
+    {label:'PCG — Suñagua 2020',data:toLog(trim(pcgR.history)),borderColor:'#4ecdc4',backgroundColor:'rgba(78,205,196,.05)',tension:.3,pointRadius:0,borderWidth:3},
+  ];
+
+  const maxLen=Math.max(...ds.map(d=>d.data.length));
+  const labels=Array.from({length:maxLen},(_,i)=>i+1);
+
+  if(mainChart) mainChart.destroy();
+  mainChart=new Chart(document.getElementById('convChart'),{
+    type:'line',
+    data:{labels,datasets:ds},
+    options:{
+      responsive:true,animation:{duration:800},
+      plugins:{
+        legend:{labels:{color:'#8fb5c4',font:{family:'Space Mono',size:10},boxWidth:16}},
+        tooltip:{
+          backgroundColor:'rgba(13,17,21,.96)',titleColor:'#e2eff0',bodyColor:'#8fb5c4',
+          borderColor:'#243340',borderWidth:1,
+          callbacks:{label:ctx=>` ${ctx.dataset.label}: 10^${ctx.parsed.y.toFixed(2)}`}
+        }
+      },
+      scales:{
+        x:{ticks:{color:'#5a7a8a',font:{family:'Space Mono',size:9},maxTicksLimit:12},
+           grid:{color:'rgba(36,51,64,.4)'},
+           title:{display:true,text:'Iteración k',color:'#5a7a8a',font:{family:'Space Mono',size:10}}},
+        y:{ticks:{color:'#5a7a8a',font:{family:'Space Mono',size:9},
+             callback:v=>`10^${v.toFixed(0)}`},
+           grid:{color:'rgba(36,51,64,.4)'},
+           title:{display:true,text:'log₁₀ ‖rₖ‖₂',color:'#5a7a8a',font:{family:'Space Mono',size:10}}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// THREE.JS — ESCENA 1: PLANOS
+// ═══════════════════════════════════════════════════
+function init3DPlanes(A,b,sol){
+  if(scene1Renderer){scene1Renderer.dispose();if(animId1)cancelAnimationFrame(animId1);}
+
+  const canvas=document.getElementById('scene3dPlanes');
+  const W=canvas.clientWidth, H=canvas.clientHeight||420;
+
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(W,H);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000000,0);
+  scene1Renderer=renderer;
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(55,W/H,.01,5000);
+
+  // Scale
+  const scale=Math.max(Math.max(...sol.map(Math.abs)),1);
+  const pSize=scale*7;
+
+  const planeColors=[0x4ecdc4,0xf0c060,0xcc5de8];
+  const planeCls=['Ec1','Ec2','Ec3'];
+
+  // Draw planes
+  for(let eq=0;eq<3;eq++){
+    const norm=new THREE.Vector3(A[eq][0],A[eq][1],A[eq][2]);
+    const nLen=norm.length();
+    if(nLen<1e-10) continue;
+    const nUnit=norm.clone().normalize();
+    const ptOnPlane=nUnit.clone().multiplyScalar(b[eq]/nLen);
+
+    // Transparent plane
+    const geo=new THREE.PlaneGeometry(pSize,pSize,1,1);
+    const mat=new THREE.MeshBasicMaterial({color:planeColors[eq],transparent:true,opacity:.18,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(geo,mat);
+    const defNorm=new THREE.Vector3(0,0,1);
+    mesh.quaternion.setFromUnitVectors(defNorm,nUnit);
+    mesh.position.copy(ptOnPlane);
+    scene.add(mesh);
+
+    // Edge lines (grid on plane)
+    const wGeo=new THREE.PlaneGeometry(pSize,pSize,8,8);
+    const wMat=new THREE.MeshBasicMaterial({color:planeColors[eq],wireframe:true,transparent:true,opacity:.35});
+    const wMesh=new THREE.Mesh(wGeo,wMat);
+    wMesh.quaternion.setFromUnitVectors(defNorm,nUnit);
+    wMesh.position.copy(ptOnPlane);
+    scene.add(wMesh);
+  }
+
+  // Solution sphere
+  const solPt=new THREE.Vector3(sol[0],sol[1],sol[2]);
+  const sGeo=new THREE.SphereGeometry(scale*.12,16,16);
+  const sMat=new THREE.MeshBasicMaterial({color:0xff6b6b});
+  const sMesh=new THREE.Mesh(sGeo,sMat);
+  sMesh.position.copy(solPt);
+  scene.add(sMesh);
+
+  // Pulse ring
+  const rGeo=new THREE.SphereGeometry(scale*.24,16,16);
+  const rMat=new THREE.MeshBasicMaterial({color:0xff6b6b,transparent:true,opacity:.15,wireframe:true});
+  const rMesh=new THREE.Mesh(rGeo,rMat);
+  rMesh.position.copy(solPt);
+  scene.add(rMesh);
+
+  // Axes
+  addAxis(scene,new THREE.Vector3(0,0,0),new THREE.Vector3(scale*3,0,0),0xff4444);
+  addAxis(scene,new THREE.Vector3(0,0,0),new THREE.Vector3(0,scale*3,0),0x44ff44);
+  addAxis(scene,new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,scale*3),0x4444ff);
+
+  // Grid
+  const grid=new THREE.GridHelper(scale*8,12,0x1f2e3a,0x1c2733);
+  scene.add(grid);
+
+  // Light
+  scene.add(new THREE.AmbientLight(0x404060,.8));
+
+  // Camera orbit
+  let theta=Math.PI/6,phi=Math.PI/3.5,radius=scale*6;
+  camera.position.set(
+    solPt.x+radius*Math.sin(phi)*Math.cos(theta),
+    solPt.y+radius*Math.cos(phi),
+    solPt.z+radius*Math.sin(phi)*Math.sin(theta)
+  );
+  camera.lookAt(solPt);
+
+  let dragging=false,prevX=0,prevY=0;
+  canvas.addEventListener('mousedown',e=>{dragging=true;prevX=e.clientX;prevY=e.clientY;});
+  window.addEventListener('mouseup',()=>dragging=false);
+  canvas.addEventListener('mousemove',e=>{
+    if(!dragging) return;
+    theta-=(e.clientX-prevX)*.012;
+    phi=Math.max(.1,Math.min(Math.PI-.1,phi-(e.clientY-prevY)*.012));
+    prevX=e.clientX;prevY=e.clientY;
+  });
+  canvas.addEventListener('wheel',e=>{radius=Math.max(scale*.5,Math.min(scale*20,radius*(1+e.deltaY*.001)));e.preventDefault();},{passive:false});
+
+  let t=0;
+  function animate(){
+    animId1=requestAnimationFrame(animate);
+    t+=.02;
+    rMesh.scale.setScalar(1+.2*Math.sin(t));
+    rMat.opacity=.08+.07*Math.sin(t);
+    camera.position.set(
+      solPt.x+radius*Math.sin(phi)*Math.cos(theta),
+      solPt.y+radius*Math.cos(phi),
+      solPt.z+radius*Math.sin(phi)*Math.sin(theta)
+    );
+    camera.lookAt(solPt);
+    renderer.render(scene,camera);
+  }
+  animate();
+}
+
+function addAxis(scene,from,to,color){
+  const geo=new THREE.BufferGeometry().setFromPoints([from,to]);
+  const mat=new THREE.LineBasicMaterial({color});
+  scene.add(new THREE.Line(geo,mat));
+}
+
+// ═══════════════════════════════════════════════════
+// THREE.JS — ESCENA 2: TRAYECTORIAS
+// ═══════════════════════════════════════════════════
+function init3DPaths(methods,sol){
+  if(scene2Renderer){scene2Renderer.dispose();if(animId2)cancelAnimationFrame(animId2);}
+
+  const canvas=document.getElementById('scene3dPaths');
+  const W=canvas.clientWidth,H=canvas.clientHeight||420;
+
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(W,H);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000000,0);
+  scene2Renderer=renderer;
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(55,W/H,.01,10000);
+
+  const scale=Math.max(Math.max(...sol.map(Math.abs)),1);
+  const solPt=new THREE.Vector3(sol[0],sol[1],sol[2]);
+
+  const pathColors={jac:0xffa94d,gs:0x51cf66,sor:0xcc5de8,pcg:0x4ecdc4};
+  const pathNames={jac:'Jacobi',gs:'Gauss-Seidel',sor:'SOR',pcg:'PCG'};
+
+  // Draw paths
+  ['jac','gs','sor','pcg'].forEach(key=>{
+    const m=methods[key];
+    if(!m||!m.steps||m.steps.length<2) return;
+
+    const pts=m.steps
+      .filter(s=>s.x&&Math.max(...s.x.map(Math.abs))<scale*20)
+      .map(s=>new THREE.Vector3(s.x[0],s.x[1],s.x[2]));
+    if(pts.length<2) return;
+
+    const geo=new THREE.BufferGeometry().setFromPoints(pts);
+    const mat=new THREE.LineBasicMaterial({color:pathColors[key],linewidth:2});
+    scene.add(new THREE.Line(geo,mat));
+
+    // Start dot
+    const sdGeo=new THREE.SphereGeometry(scale*.06,8,8);
+    const sdMat=new THREE.MeshBasicMaterial({color:pathColors[key],transparent:true,opacity:.7});
+    const sdMesh=new THREE.Mesh(sdGeo,sdMat);
+    sdMesh.position.copy(pts[0]);
+    scene.add(sdMesh);
+  });
+
+  // Target sphere
+  const tGeo=new THREE.SphereGeometry(scale*.14,16,16);
+  const tMat=new THREE.MeshBasicMaterial({color:0xff6b6b});
+  const tMesh=new THREE.Mesh(tGeo,tMat);
+  tMesh.position.copy(solPt);
+  scene.add(tMesh);
+
+  const pGeo=new THREE.SphereGeometry(scale*.3,16,16);
+  const pMat=new THREE.MeshBasicMaterial({color:0xff6b6b,transparent:true,opacity:.12,wireframe:true});
+  const pMesh=new THREE.Mesh(pGeo,pMat);
+  pMesh.position.copy(solPt);
+  scene.add(pMesh);
+
+  addAxis(scene,new THREE.Vector3(0,0,0),new THREE.Vector3(scale*3,0,0),0xff4444);
+  addAxis(scene,new THREE.Vector3(0,0,0),new THREE.Vector3(0,scale*3,0),0x44ff44);
+  addAxis(scene,new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,scale*3),0x4444ff);
+
+  const grid=new THREE.GridHelper(scale*8,10,0x1f2e3a,0x161e26);
+  scene.add(grid);
+
+  let theta=-Math.PI/5,phi=Math.PI/3.5,radius=scale*7;
+  camera.position.set(
+    solPt.x+radius*Math.sin(phi)*Math.cos(theta),
+    solPt.y+radius*Math.cos(phi),
+    solPt.z+radius*Math.sin(phi)*Math.sin(theta)
+  );
+  camera.lookAt(solPt);
+
+  let drag=false,px=0,py=0;
+  canvas.addEventListener('mousedown',e=>{drag=true;px=e.clientX;py=e.clientY;});
+  window.addEventListener('mouseup',()=>drag=false);
+  canvas.addEventListener('mousemove',e=>{
+    if(!drag) return;
+    theta-=(e.clientX-px)*.012;
+    phi=Math.max(.1,Math.min(Math.PI-.1,phi-(e.clientY-py)*.012));
+    px=e.clientX;py=e.clientY;
+  });
+  canvas.addEventListener('wheel',e=>{radius=Math.max(scale,Math.min(scale*25,radius*(1+e.deltaY*.001)));e.preventDefault();},{passive:false});
+
+  scene.add(new THREE.AmbientLight(0x404060,.8));
+
+  let t=0;
+  function animate(){
+    animId2=requestAnimationFrame(animate);
+    t+=.02;
+    pMesh.scale.setScalar(1+.18*Math.sin(t));
+    pMat.opacity=.06+.06*Math.sin(t);
+    camera.position.set(
+      solPt.x+radius*Math.sin(phi)*Math.cos(theta),
+      solPt.y+radius*Math.cos(phi),
+      solPt.z+radius*Math.sin(phi)*Math.sin(theta)
+    );
+    camera.lookAt(solPt);
+    renderer.render(scene,camera);
+  }
+  animate();
+}
+
+// ═══════════════════════════════════════════════════
+// PASO A PASO
+// ═══════════════════════════════════════════════════
+function showStep(name){
+  currentStepMethod=name;
+  document.querySelectorAll('.steptab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.steptab')[['jacobi','gs','sor','pcg','lu'].indexOf(name)].classList.add('active');
+  if(lastResults) renderStepByStep(name);
+  else {
+    document.getElementById('stepTableWrapper').innerHTML='<div class="alert info" style="margin:0"><span>ℹ</span><div>Presiona <strong>RESOLVER</strong> primero para ver el paso a paso.</div></div>';
+    document.getElementById('stepFormula').style.display='none';
+    document.getElementById('stepExplanation').innerHTML='';
+  }
+}
+
+function renderStepByStep(name){
+  if(!lastResults){showStep(name);return;}
+  const {jac,gs,sor,pcg:pcgR,lu,A,b,omega}=lastResults;
+  const mData={jacobi:jac,gs,sor,pcg:pcgR,lu};
+  const m=mData[name];
+  if(!m){return;}
+
+  // Formula block
+  const formulaEl=document.getElementById('stepFormula');
+  formulaEl.style.display='block';
+  formulaEl.innerHTML=getFormulaBlock(name,omega);
+
+  // Table
+  const steps=m.steps||[];
+  const tbl=document.getElementById('stepTableWrapper');
+  if(steps.length===0){
+    tbl.innerHTML='<div class="alert info" style="margin:0"><span>ℹ</span><div>No hay datos de pasos disponibles para este método.</div></div>';
+    return;
+  }
+
+  let html=`<div class="step-table-wrap"><table class="step-table">
+    <thead><tr>
+      <th style="text-align:left">k</th>
+      <th>x₁ (Proteínas)</th><th>x₂ (Lípidos)</th><th>x₃ (Carbohidratos)</th>
+      <th>‖rₖ‖₂</th><th>Δ‖r‖</th>
+    </tr></thead><tbody>`;
+
+  steps.forEach((s,idx)=>{
+    const isinit=s.k===0;
+    const isconv=m.converged&&idx===steps.length-1&&!isinit;
+    const cls=isinit?'highlight':isconv?'converged':'';
+    const prevRes=idx>0?steps[idx-1].res:null;
+    const delta=prevRes?((s.res-prevRes)/prevRes*100).toFixed(1):'—';
+    const deltaStr=prevRes?(parseFloat(delta)<0?`<span style="color:var(--green)">${delta}%</span>`:`<span style="color:var(--danger)">${delta}%</span>`):'—';
+    html+=`<tr class="${cls}">
+      <td>${isinit?'<span class="tag init">x⁰ = 0</span>':(isconv?`<span class="tag conv">★ k=${s.k}</span>`:s.k)}</td>
+      <td style="font-family:'Space Mono',monospace">${s.x[0].toFixed(6)}</td>
+      <td style="font-family:'Space Mono',monospace">${s.x[1].toFixed(6)}</td>
+      <td style="font-family:'Space Mono',monospace">${s.x[2].toFixed(6)}</td>
+      <td style="font-family:'Space Mono',monospace;color:${resColor(s.res)}">${s.res.toExponential(4)}</td>
+      <td>${deltaStr}</td>
+    </tr>`;
+  });
+
+  if(steps.length>=8&&m.iters>8){
+    html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);font-family:'Space Mono',monospace;font-size:10px;padding:8px">⋮ [${m.iters-8} iteraciones más] ⋮</td></tr>`;
+    html+=`<tr class="converged">
+      <td><span class="tag ${m.converged?'conv':'div'}">${m.converged?`★ k=${m.iters}`:`✗ k=${m.iters}`}</span></td>
+      <td style="font-family:'Space Mono',monospace">${m.x[0].toFixed(6)}</td>
+      <td style="font-family:'Space Mono',monospace">${m.x[1].toFixed(6)}</td>
+      <td style="font-family:'Space Mono',monospace">${m.x[2].toFixed(6)}</td>
+      <td style="font-family:'Space Mono',monospace;color:${resColor(m.history[m.history.length-1])}">${m.history[m.history.length-1].toExponential(4)}</td>
+      <td>—</td>
+    </tr>`;
+  }
+  html+=`</tbody></table></div>`;
+  tbl.innerHTML=html;
+
+  // Explanation
+  document.getElementById('stepExplanation').innerHTML=getStepExplanation(name,m,A,b,omega);
+}
+
+function resColor(r){
+  if(r<1e-6) return 'var(--green)';
+  if(r<1e-3) return 'var(--accent)';
+  if(r<1) return 'var(--warn)';
+  return 'var(--danger)';
+}
+
+function getFormulaBlock(name,omega){
+  const blocks={
+    jacobi:`<div class="step-formula">
+      <h4>📐 Fórmula de Jacobi (aplicada en cada iteración)</h4>
+      <div class="formula-line">Dado x⁰ = [0, 0, 0] (vector inicial nulo)</div>
+      <div class="formula-line"><span class="fh">x₁^(k+1)</span> = [<span class="fb">b₁</span> − a₁₂·x₂^(k) − a₁₃·x₃^(k)] / a₁₁ &nbsp;← usa valores del paso anterior</div>
+      <div class="formula-line"><span class="fh">x₂^(k+1)</span> = [<span class="fb">b₂</span> − a₂₁·x₁^(k) − a₂₃·x₃^(k)] / a₂₂ &nbsp;← <em>simultáneo</em>, NO usa x₁^(k+1)</div>
+      <div class="formula-line"><span class="fh">x₃^(k+1)</span> = [<span class="fb">b₃</span> − a₃₁·x₁^(k) − a₃₂·x₂^(k)] / a₃₃ &nbsp;← todas del paso k</div>
+      <div class="formula-line">Criterio de parada: <span class="fr">‖Ax^(k+1) − b‖₂ &lt; ε = 10⁻⁶</span></div>
+    </div>`,
+    gs:`<div class="step-formula">
+      <h4>📐 Fórmula de Gauss-Seidel (usa valores recién actualizados)</h4>
+      <div class="formula-line">Dado x⁰ = [0, 0, 0]. Diferencia clave con Jacobi: usa x ya actualizado en la misma iteración</div>
+      <div class="formula-line"><span class="fh">x₁^(k+1)</span> = [<span class="fb">b₁</span> − a₁₂·x₂^(k) − a₁₃·x₃^(k)] / a₁₁</div>
+      <div class="formula-line"><span class="fh">x₂^(k+1)</span> = [<span class="fb">b₂</span> − a₂₁·<span style="color:var(--accent)">x₁^(k+1)</span> − a₂₃·x₃^(k)] / a₂₂ &nbsp;← ¡usa x₁ YA actualizado!</div>
+      <div class="formula-line"><span class="fh">x₃^(k+1)</span> = [<span class="fb">b₃</span> − a₃₁·<span style="color:var(--accent)">x₁^(k+1)</span> − a₃₂·<span style="color:var(--accent)">x₂^(k+1)</span>] / a₃₃ &nbsp;← usa x₁,x₂ actualizados</div>
+      <div class="formula-line">Convergencia: <span class="fr">generalmente 2× más rápido que Jacobi</span></div>
+    </div>`,
+    sor:`<div class="step-formula">
+      <h4>📐 Fórmula SOR con ω = ${omega.toFixed(2)}</h4>
+      <div class="formula-line">Primero calcula x^GS (Gauss-Seidel), luego aplica la relajación</div>
+      <div class="formula-line"><span class="fh">x_i^GS</span> = [<span class="fb">b_i</span> − Σ(j≠i) a_ij·x_j] / a_ii &nbsp;← paso Gauss-Seidel</div>
+      <div class="formula-line"><span class="fh">x_i^(k+1)</span> = (1 − ω)·x_i^(k) + ω·x_i^GS &nbsp;← relajación con ω = ${omega.toFixed(2)}</div>
+      <div class="formula-line">ω &lt; 1: subrelajación (frena la convergencia, estabiliza) · ω &gt; 1: sobrerrelajación (acelera)</div>
+      <div class="formula-line">ω = ${omega.toFixed(2)} → ${omega<1?'subrelajación (amortiguación)':omega===1?'equivale a Gauss-Seidel':'sobrerrelajación (aceleración)'}</div>
+    </div>`,
+    pcg:`<div class="step-formula">
+      <h4>📐 Algoritmo Mz — PCG aplicado a Ecuaciones Normales (Suñagua 2020)</h4>
+      <div class="formula-line" style="color:var(--warn);font-size:11px">⚠ NOTA MATEMÁTICA: El GC requiere matriz Simétrica Definida Positiva (SPD). Como A ≠ Aᵀ,
+      se aplica a las <strong>Ecuaciones Normales</strong>: <span class="fh">AᵀAx = Aᵀb</span> (siempre SPD si rank(A)=n)</div>
+      <div class="formula-line">Precondicionador: M = diag(AᵀA) → Resolver <span class="fh">Mzₖ = rₖ</span> es zₖ = rₖ / diag(AᵀA)</div>
+      <div class="formula-line">Inicialización: x⁰=0, r₀=Aᵀb−AᵀAx⁰, z₀=M⁻¹r₀, p₁=z₀</div>
+      <div class="formula-line"><span class="fh">αₖ</span> = rₖᵀzₖ / (pₖᵀ·AᵀA·pₖ) &nbsp;← tamaño de paso óptimo</div>
+      <div class="formula-line"><span class="fh">xₖ</span> = xₖ₋₁ + αₖ·pₖ &nbsp;← actualización solución</div>
+      <div class="formula-line"><span class="fh">rₖ</span> = rₖ₋₁ − αₖ·AᵀA·pₖ &nbsp;← actualización residuo (en ec. normales)</div>
+      <div class="formula-line">Resolver <span class="fh">Mzₖ = rₖ</span> → zₖ = rₖ/diag(AᵀA)</div>
+      <div class="formula-line"><span class="fh">βₖ</span> = rₖᵀzₖ / rₖ₋₁ᵀzₖ₋₁ &nbsp;← coeficiente A-conjugación</div>
+      <div class="formula-line"><span class="fh">pₖ₊₁</span> = zₖ + βₖ·pₖ &nbsp;← nueva dirección A-conjugada</div>
+      <div class="formula-line">Convergencia garantizada en ≤ n=3 pasos para la matriz simétrica AᵀA. ← <span class="fr">teorema fundamental del GC</span></div>
+    </div>`,
+    lu:`<div class="step-formula">
+      <h4>📐 Factorización LU con Pivoteo Parcial (Método Directo)</h4>
+      <div class="formula-line">Paso 1: Factorizar PA = LU usando eliminación Gaussiana con pivoteo parcial</div>
+      <div class="formula-line">Paso 2: <span class="fh">Ly = Pb</span> → Sustitución hacia adelante (O(n²))</div>
+      <div class="formula-line">Paso 3: <span class="fh">Ux = y</span> → Sustitución hacia atrás (O(n²))</div>
+      <div class="formula-line">Costo total: <span class="fr">O(n³/3)</span> para la factorización + O(n²) para la solución</div>
+      <div class="formula-line">Ventaja: exacto (salvo redondeo). Para n=3: prácticamente instantáneo y muy estable.</div>
+    </div>`
+  };
+  return blocks[name]||'';
+}
+
+function getStepExplanation(name,m,A,b,omega){
+  // Show first iteration in detail
+  const step1=m.steps&&m.steps[1];
+  if(!step1) return '';
+
+  let specific='';
+  if(name==='jacobi'&&step1.detail){
+    const d=step1.detail;
+    specific=d.map(eq=>{
+      const sum_str=eq.terms.map(t=>`(${t.aij.toFixed(3)})×(${t.xj.toFixed(3)})`).join(' + ');
+      const num=(eq.bi-eq.terms.reduce((s,t)=>s+t.aij*t.xj,0)).toFixed(4);
+      return `&nbsp;&nbsp;&nbsp; x${eq.i+1}¹ = [${eq.bi.toFixed(2)} − (${sum_str})] / ${eq.aii.toFixed(3)} = ${num}/${eq.aii.toFixed(3)} = <strong>${eq.result.toFixed(4)}</strong>`;
+    }).join('<br>');
+  } else if(name==='gs'&&step1.detail){
+    const d=step1.detail;
+    specific=d.map(eq=>{
+      const updatedStr=eq.terms.map(t=>`${t.aij.toFixed(2)}×${t.xj.toFixed(4)}${t.updated?' [✓act]':''}`).join(' + ');
+      return `&nbsp;&nbsp;&nbsp; x${eq.i+1}¹ = [${eq.bi.toFixed(2)} − (${updatedStr})] / ${eq.aii.toFixed(3)} = <strong>${eq.result.toFixed(4)}</strong>`;
+    }).join('<br>');
+  } else if(name==='sor'&&step1.detail){
+    const d=step1.detail;
+    specific=d.map(eq=>{
+      const gs=eq.xGS.toFixed(4);
+      return `&nbsp;&nbsp;&nbsp; x${eq.i+1}^GS = ${gs} → x${eq.i+1}¹ = (1−${omega.toFixed(2)})×${eq.xOld.toFixed(4)} + ${omega.toFixed(2)}×${gs} = <strong>${eq.result.toFixed(4)}</strong>`;
+    }).join('<br>');
+  } else if(name==='pcg'&&step1.detail){
+    const d=step1.detail;
+    specific=`&nbsp;&nbsp;&nbsp; α₁ = rᵀz/${d.pAp.toFixed(6)} = ${d.alpha.toFixed(6)}<br>
+    &nbsp;&nbsp;&nbsp; x₁ = x₀ + α₁·p₁<br>
+    &nbsp;&nbsp;&nbsp; β₁ = ${d.rzNew?d.rzNew.toFixed(6):'—'} / ${d.rzOld.toFixed(6)} = ${d.beta?d.beta.toFixed(6):'—'}`;
+  } else if(name==='lu'){
+    const {L,U,perm}=m;
+    if(L&&U){
+      specific=`<strong>Matrices obtenidas:</strong><br>
+      &nbsp;L = [[${L[0].map(v=>v.toFixed(3)).join(', ')}], [${L[1].map(v=>v.toFixed(3)).join(', ')}], [${L[2].map(v=>v.toFixed(3)).join(', ')}]]<br>
+      &nbsp;U = [[${U[0].map(v=>v.toFixed(3)).join(', ')}], [${U[1].map(v=>v.toFixed(3)).join(', ')}], [${U[2].map(v=>v.toFixed(3)).join(', ')}]]<br>
+      &nbsp;Permutación P: [${perm.join(', ')}]`;
+    }
+  }
+
+  const summary=`<div class="method-detail" style="margin-top:14px;background:var(--bg3);border-radius:8px;padding:16px 18px;border:1px solid var(--border)">
+    <h4 style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">🔎 Detalle Iteración k=1 (desde x⁰=[0,0,0])</h4>
+    <p style="font-size:12px;color:var(--text2);line-height:2;font-family:'Space Mono',monospace">${specific||'Sin detalle disponible.'}</p>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+    <p style="font-size:12px;color:var(--text2);line-height:1.8">
+    <strong style="color:var(--gold)">Resumen:</strong> El método <strong>${{jacobi:'Jacobi',gs:'Gauss-Seidel',sor:'SOR',pcg:'PCG Precondicionado',lu:'LU'}[name]}</strong>
+    ${name==='lu'?'resolvió el sistema directamente en una sola factorización.':
+      m.converged?`convergió en <strong>${m.iters} iteraciones</strong> con ‖r‖₂ = ${m.history[m.history.length-1].toExponential(3)}.`:
+      `<span style="color:var(--danger)">NO convergió en ${m.iters} iteraciones</span>. Considera aumentar ω, revisar el condicionamiento o usar PCG.`}
+    </p>
+    </div>
+  </div>`;
+  return summary;
+}
+
+// ═══════════════════════════════════════════════════
+// DESCRIPCIÓN DE MÉTODOS
+// ═══════════════════════════════════════════════════
+const METHOD_DESC={
+  jacobi:{
+    title:'Método de Jacobi — Actualización Simultánea',
+    color:'var(--warn)',
+    formula:'x_i^(k+1) = (1/a_ii) · [ b_i − Σ_{j≠i} a_ij · x_j^(k) ]',
+    desc1:`El método de Jacobi descompone la matriz A = D + L + U donde D es la parte diagonal, L la triangular inferior y U la superior. La iteración equivale a resolver Dx^(k+1) = b − (L+U)x^(k), actualizando TODAS las incógnitas simultáneamente con los valores de la iteración anterior.`,
+    steps:[
+      `Inicializar x⁰ = [0, 0, 0]`,
+      `Para cada ecuación i: calcular xᵢ^(k+1) = (bᵢ − Σ_{j≠i} aᵢⱼ·xⱼ^(k)) / aᵢᵢ`,
+      `Calcular el residuo: rₖ = Ax^(k+1) − b`,
+      `Si ‖rₖ‖₂ < ε → convergió. Si no, repetir desde paso 2`,
+    ],
+    conv:`<strong>Convergencia garantizada</strong> si la matriz A es estrictamente diagonalmente dominante (|aᵢᵢ| > Σ_{j≠i} |aᵢⱼ|). La tasa de convergencia depende del radio espectral ρ(D⁻¹(L+U)) < 1. Es el más lento de los métodos iterativos pero el más simple de implementar y paralelizar.`,
+    bio:`En el modelo nutricional aviar, Jacobi actualiza simultáneamente las estimaciones de proteínas, lípidos y carbohidratos usando el balance del día anterior. Es como si el organismo recalculara cada nutriente independientemente, sin usar la corrección recién obtenida de otros nutrientes.`
+  },
+  gs:{
+    title:'Método de Gauss-Seidel — Actualización Secuencial',
+    color:'var(--green)',
+    formula:'x_i^(k+1) = (1/a_ii) · [ b_i − Σ_{j<i} a_ij·x_j^(k+1) − Σ_{j>i} a_ij·x_j^(k) ]',
+    desc1:`Gauss-Seidel mejora Jacobi usando inmediatamente los valores ya actualizados dentro de la misma iteración. Al calcular x₂^(k+1) ya usa x₁^(k+1) (no x₁^(k)). La descomposición es A = (D+L) + U, resolviendo (D+L)x^(k+1) = b − Ux^(k).`,
+    steps:[
+      `Inicializar x⁰ = [0, 0, 0]`,
+      `Calcular x₁^(k+1) = (b₁ − a₁₂x₂^(k) − a₁₃x₃^(k)) / a₁₁`,
+      `Calcular x₂^(k+1) = (b₂ − a₂₁·x₁^(k+1) − a₂₃x₃^(k)) / a₂₂  ← usa x₁ recién calculado`,
+      `Calcular x₃^(k+1) = (b₃ − a₃₁·x₁^(k+1) − a₃₂·x₂^(k+1)) / a₃₃  ← usa x₁ y x₂ actualizados`,
+      `Verificar convergencia: ‖Ax^(k+1) − b‖₂ < ε`
+    ],
+    conv:`<strong>Convergencia generalmente el doble de rápida que Jacobi</strong>. Convergencia garantizada para matrices simétricas definidas positivas (condición del método de GCG) y para matrices diagonalmente dominantes. Teóricamente, GS converge en ≈ ρ²(Jacobi) = radio espectral al cuadrado respecto a Jacobi.`,
+    bio:`En el modelo aviar, GS simula un proceso de ajuste fisiológico secuencial: primero se optimiza la ingesta de proteínas, luego (ya con la proteína corregida) se ajustan los lípidos, y finalmente los carbohidratos. Este proceso en cascada propaga la información más eficientemente.`
+  },
+  sor:{
+    title:'Sobrerelajación Sucesiva (SOR) — Aceleración Paramétrica',
+    color:'var(--purple)',
+    formula:'x_i^(k+1) = (1−ω)·x_i^(k) + ω·x_i^{GS,(k+1)}, &nbsp; ω ∈ (0, 2)',
+    desc1:`SOR generaliza Gauss-Seidel introduciendo el parámetro de relajación ω. Si ω=1 recuperamos exactamente GS. Para ω>1 se "sobrerrelajja" (extrapolación más allá de GS), potencialmente acelerando la convergencia. Para ω<1 se subrelajja, útil para estabilizar sistemas difíciles.`,
+    steps:[
+      `Inicializar x⁰ = [0, 0, 0]`,
+      `Para cada i: calcular x_i^GS = (bᵢ − Σ_{j<i} aᵢⱼ·xⱼ^(k+1) − Σ_{j>i} aᵢⱼ·xⱼ^(k)) / aᵢᵢ`,
+      `Aplicar relajación: x_i^(k+1) = (1−ω)·x_i^(k) + ω·x_i^GS`,
+      `Calcular residuo y verificar ‖rₖ‖₂ < ε`
+    ],
+    conv:`<strong>ω óptimo:</strong> para matrices simétricas definidas positivas, ω_opt = 2/(1+√(1−ρ²)) donde ρ es el radio espectral de Jacobi. En la práctica, ω ∈ [1.2, 1.8] suele ser efectivo. Con ω_opt, la convergencia puede ser 2×–10× más rápida que GS. Si ω ≥ 2 el método diverge garantizadamente.`,
+    bio:`En el modelo aviar, SOR representa un mecanismo de ajuste homeostático con "anticipación": el organismo no solo corrige al valor GS sino que extrapola (ω>1) para alcanzar el equilibrio más rápido. El parámetro ω modela la "agresividad" del sistema de retroalimentación hormonal.`
+  },
+  pcg:{
+    title:'Gradiente Conjugado Precondicionado — Algoritmo Mz (Suñagua, 2020)',
+    color:'var(--accent)',
+    formula:'⚠ GC requiere SPD → Ecuaciones Normales: AᵀAx = Aᵀb (siempre SPD) | Mzₖ=rₖ; αₖ=rₖᵀzₖ/(pₖᵀAᵀApₖ); xₖ=xₖ₋₁+αₖpₖ; βₖ=rₖᵀzₖ/rₖ₋₁ᵀzₖ₋₁; pₖ₊₁=zₖ+βₖpₖ',
+    desc1:`<strong style="color:var(--warn)">⚠ Condición matemática esencial:</strong> El Gradiente Conjugado requiere matriz
+    <strong>Simétrica Definida Positiva (SPD)</strong>. Nuestras matrices de nutrición son asimétricas (A≠Aᵀ), por lo que
+    <strong>no se puede aplicar GC directamente</strong>. La solución correcta es usar las
+    <strong>Ecuaciones Normales: AᵀAx = Aᵀb</strong>. La matriz AᵀA siempre es simétrica (ya que (AᵀA)ᵀ=AᵀA) y definida positiva
+    si A tiene rango completo. Da exactamente la misma solución x* que Ax=b. Se aplica el Algoritmo Mz de Suñagua (2020) con precondicionador M=diag(AᵀA).`,
+    steps:[
+      `Formar AᵀA (n×n, siempre SPD) y Aᵀb (vector n×1)`,
+      `Precondicionador: M = diag(AᵀA); x⁰=0, r₀=Aᵀb, Mz₀=r₀ → z₀=r₀/diag(AᵀA), p₁=z₀`,
+      `αₖ = rₖ₋₁ᵀzₖ₋₁ / (pₖᵀ·AᵀA·pₖ) ← tamaño de paso óptimo`,
+      `xₖ = xₖ₋₁ + αₖpₖ ← actualizar solución`,
+      `rₖ = rₖ₋₁ − αₖ·AᵀA·pₖ ← actualizar residuo en ecuaciones normales`,
+      `Resolver Mzₖ = rₖ → zₖ = rₖ/diag(AᵀA) ← aplicar precondicionador`,
+      `βₖ = rₖᵀzₖ / rₖ₋₁ᵀzₖ₋₁ ← coeficiente de A-conjugación`,
+      `pₖ₊₁ = zₖ + βₖpₖ ← nueva dirección AᵀA-conjugada`,
+      `Verificar convergencia: ‖Axₖ − b‖₂ < ε (en el sistema original)`
+    ],
+    conv:`<strong>Cota de convergencia (Golub & Van Loan 2013):</strong> ‖xₖ − x*‖ ≤ 2·((√κ−1)/(√κ+1))ᵏ·‖x₀−x*‖, donde κ=κ(M⁻¹AᵀA). Con precondicionamiento M=diag(AᵀA), κ(M⁻¹AᵀA) ≪ κ(AᵀA), acelerando drásticamente la convergencia. Para n=3, el GC converge en máximo 3 iteraciones exactas (sin redondeo). Para matrices mal condicionadas, el precondicionamiento es crucial.`,
+    bio:`En el modelo aviar, aplicar GC a AᵀAx=Aᵀb equivale a minimizar el error cuadrático ‖Ax−b‖² sobre el espacio de soluciones fisiológicamente viables. El precondicionador M=diag(AᵀA) normaliza las magnitudes de los coeficientes de influencia mutua entre nutrientes, permitiendo que el algoritmo avance igual de rápido en todas las direcciones del espacio nutricional.`
+  },
+  lu:{
+    title:'Factorización LU con Pivoteo Parcial — Método Directo',
+    color:'var(--blue)',
+    formula:'PA = LU; Ly = Pb (sustitución adelante); Ux = y (sustitución atrás)',
+    desc1:`La factorización LU descompone A en el producto de una matriz triangular inferior L (con unos en la diagonal) y una triangular superior U, con permutación P para pivoteo parcial (estrategia de Higham, 1990). Es un método DIRECTO: obtiene la solución exacta en un número fijo de operaciones O(n³/3), sin iteraciones.`,
+    steps:[
+      `Para k=1,2,...,n: encontrar el pivote de máximo valor absoluto en la columna k (pivoteo parcial)`,
+      `Intercambiar filas para traer el pivote a la posición (k,k): registrar en P`,
+      `Calcular multiplicadores: L[i][k] = U[i][k] / U[k][k] para i > k`,
+      `Actualizar submatriz: U[i][j] -= L[i][k] * U[k][j]`,
+      `Con PA = LU obtenida: resolver Ly = Pb por sustitución hacia adelante (y₁ primero)`,
+      `Resolver Ux = y por sustitución hacia atrás (xₙ primero)`
+    ],
+    conv:`<strong>Estabilidad:</strong> el pivoteo parcial garantiza que |L[i][j]| ≤ 1, controlando el crecimiento de errores de redondeo (factor de crecimiento). Para matrices bien condicionadas, el error es O(ε_machine·κ(A)). Para n=3, LU es prácticamente exacto. Desventaja: para n ≫ 10³, el costo O(n³) lo hace inviable y los métodos iterativos son necesarios.`,
+    bio:`En el modelo aviar, LU corresponde a la "solución analítica exacta" del problema de optimización nutricional. Es el estándar de referencia teórica contra el cual se comparan los métodos iterativos. En la práctica, los sistemas fisiológicos reales son mucho más grandes y complejos, donde LU no es aplicable y se necesitan los métodos iterativos.`
+  }
+};
+
+function showMethod(name){
+  currentMethodDetail=name;
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.mtab')[['jacobi','gs','sor','pcg','lu'].indexOf(name)].classList.add('active');
+  const m=METHOD_DESC[name];
+  const el=document.getElementById('methodBox');
+  el.innerHTML=`
+    <h4 style="color:${m.color}">${m.title}</h4>
+    <div class="formula-block">${m.formula}</div>
+    <p>${m.desc1}</p>
+    <ol class="algo-steps">${m.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+    <div class="convergence-box">
+      <div class="ctitle">📈 Convergencia y Complejidad</div>
+      <p>${m.conv}</p>
+    </div>
+    <div style="margin-top:12px;background:rgba(81,207,102,.05);border:1px solid rgba(81,207,102,.15);border-radius:8px;padding:12px 16px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">🦜 Interpretación Biológica</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.8;">${m.bio}</p>
+    </div>`;
+  el.classList.remove('fade');
+  void el.offsetWidth;
+  el.classList.add('fade');
+}
+
+// ═══════════════════════════════════════════════════
+// TABLA COMPARATIVA
+// ═══════════════════════════════════════════════════
+function renderTable(){
+  const mKeys=['jacobi','gs','sor','pcg','lu'];
+  const mNames={jacobi:'Jacobi',gs:'Gauss-Seidel',sor:'SOR (ω ajustado)',pcg:'Grad. Conj. Prec. (Mz)',lu:'Factorización LU'};
+  const costs={jacobi:'O(n²)/iter',gs:'O(n²)/iter',sor:'O(n²)/iter',pcg:'O(n²)/iter',lu:'O(n³) fijo'};
+  const types={jacobi:'Iterativo',gs:'Iterativo',sor:'Iterativo',pcg:'Iterativo',lu:'Directo'};
+
+  const gIter=(sc,m)=>{
+    if(!tableData[sc]) return '<span class="in">—</span>';
+    const d=tableData[sc][m];
+    if(!d) return '<span class="in">—</span>';
+    if(m==='lu') return '<span class="id">LU</span>';
+    const {cls}=icls(d.iters);
+    const nc=!d.converged?'*':'';
+    return `<span class="i${cls[0]}">${d.iters}${nc}</span>`;
+  };
+  const gConv=(sc,m)=>{
+    if(!tableData[sc]) return '<span class="in">—</span>';
+    const d=tableData[sc][m];
+    if(!d) return '<span class="in">—</span>';
+    if(m==='lu') return '<span class="badge direct">DIRECTO</span>';
+    return d.converged?'<span class="badge yes">✓ Sí</span>':'<span class="badge no">✗ No</span>';
+  };
+  const gErr=(sc,m)=>{
+    if(!tableData[sc]) return '<span class="in">—</span>';
+    const d=tableData[sc][m];
+    if(!d) return '<span class="in">—</span>';
+    if(m==='lu') return '<span style="color:var(--blue);font-size:10px">maq. ε</span>';
+    const h=d.history;if(!h||!h.length) return '—';
+    const v=h[h.length-1];
+    return `<span style="font-family:\'Space Mono\',monospace;font-size:10px;color:${resColor(v)}">${v.toExponential(1)}</span>`;
+  };
+
+  const rows=mKeys.map(m=>`
+    <tr>
+      <td>${mNames[m]}</td>
+      <td>${gIter('ideal',m)}</td>
+      <td>${gIter('stress',m)}</td>
+      <td>${gIter('badcond',m)}</td>
+      <td>${gConv(currentScenario,m)}</td>
+      <td>${gErr(currentScenario,m)}</td>
+      <td style="font-size:10px;color:var(--blue)">${types[m]}</td>
+      <td style="font-size:10px;color:var(--text3)">${costs[m]}</td>
+    </tr>`).join('');
+  document.getElementById('tableBody').innerHTML=rows;
+
+  const allSolved=tableData.ideal&&tableData.stress&&tableData.badcond;
+  let analysis='';
+  if(allSolved){
+    const bestIdeal=tableData.ideal.pcg.converged?tableData.ideal.pcg.iters:999;
+    analysis=`
+    <div class="method-detail" style="margin-top:18px;background:var(--bg3);border-radius:10px;padding:20px 24px;border:1px solid var(--border)">
+      <h4 style="font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">📊 Análisis Comparativo Completo (Tabla 1)</h4>
+      <p style="font-size:13px;color:var(--text2);line-height:1.9">
+        <strong style="color:var(--green)">Caso Ideal (κ≈8):</strong> Todos los métodos convergen. El PCG precondicionado converge en el menor número de iteraciones gracias al precondicionador M=diag(A)⁻¹ que mejora κ. LU es la referencia exacta en O(n³).
+        <br><br>
+        <strong style="color:var(--warn)">Caso Estrés (κ moderado):</strong> Los coeficientes grandes de la diagonal (a₁₁=40, a₂₂=−100, a₃₃=60) facilitan la convergencia diagonal-dominante, pero los métodos sin precondicionamiento iteran más. SOR con ω bien elegido puede superar a GS.
+        <br><br>
+        <strong style="color:var(--danger)">Caso Mal Condicionado (κ≫10³):</strong> Jacobi y GS pueden divergir o requerir centenares de iteraciones. El PCG precondicionado transforma κ(M⁻¹A) ≪ κ(A), siendo el único método iterativo práctico. LU (con pivoteo) obtiene una solución matemáticamente correcta pero numéricamente sensible.
+        <br><br>
+        <strong style="color:var(--purple)">Conclusión biológica:</strong> Para el modelado de nutrición aviar donde los coeficientes fisiológicos varían órdenes de magnitud (migración vs reposo), el <strong>Gradiente Conjugado Precondicionado</strong> (Algoritmo Mz, Suñagua 2020) es la elección óptima. Converge rápido en casos bien condicionados y es robusto en casos difíciles.
+      </p>
+    </div>`;
+  } else {
+    analysis=`<div class="alert info" style="margin-top:14px"><span>ℹ</span><div>Resuelve los <strong>tres escenarios</strong> para ver el análisis comparativo completo y la tabla con todos los datos.</div></div>`;
+  }
+  document.getElementById('tableAnalysis').innerHTML=analysis;
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  loadScenario('ideal');
+  showMethod('jacobi');
+  showStep('jacobi');
+
+  // Responsive canvas resize
+  const resizeObserver=new ResizeObserver(()=>{
+    if(lastResults){
+      const {A,b,jac,gs,sor,pcg:pcgR,lu}=lastResults;
+      // Reinit only if canvas size changed significantly
+    }
+  });
+  resizeObserver.observe(document.getElementById('scene3dPlanes'));
+});
+</script>
+</body>
+</html>
